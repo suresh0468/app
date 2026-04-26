@@ -4,8 +4,21 @@ import HomeScreen from '../../features/home/screens/HomeScreen';
 import WallpaperScreen from '../../features/wallpapers/screens/WallpaperScreen';
 import RingtoneScreen from '../../features/ringtones/screens/RingtoneScreen';
 import { moderateScale } from '@src/utils/scalingUI';
+import Icon from 'react-native-vector-icons/Ionicons';
 
 const Tab = createBottomTabNavigator();
+
+const HomeIcon = ({ color, size }: { color: string; size: number }) => (
+  <Icon name="home" color={color} size={size} />
+);
+
+const WallpaperIcon = ({ color, size }: { color: string; size: number }) => (
+  <Icon name="image" color={color} size={size} />
+);
+
+const RingtoneIcon = ({ color, size }: { color: string; size: number }) => (
+  <Icon name="musical-notes" color={color} size={size} />
+);
 
 const AppTabs = () => {
   return (
@@ -33,6 +46,7 @@ const AppTabs = () => {
         component={HomeScreen}
         options={{
           tabBarLabel: 'Home',
+          tabBarIcon: HomeIcon,
         }}
       />
       <Tab.Screen
@@ -40,6 +54,7 @@ const AppTabs = () => {
         component={WallpaperScreen}
         options={{
           tabBarLabel: 'Wallpapers',
+          tabBarIcon: WallpaperIcon,
         }}
       />
       <Tab.Screen
@@ -47,6 +62,7 @@ const AppTabs = () => {
         component={RingtoneScreen}
         options={{
           tabBarLabel: 'Ringtones',
+          tabBarIcon: RingtoneIcon,
         }}
       />
     </Tab.Navigator>
