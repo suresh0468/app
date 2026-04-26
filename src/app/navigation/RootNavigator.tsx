@@ -1,13 +1,14 @@
 import React from 'react';
 import { NavigationContainer } from '@react-navigation/native';
-import GhagavadGeethaNavigation from '../../features/bhagavad-gita/navigation/GhagavadGeethaNavigation';
+import MainStackNavigator from './MainStackNavigator';
 
 const RootNavigator = () => {
   return (
     <NavigationContainer>
-      <GhagavadGeethaNavigation />
+      <MainStackNavigator />
     </NavigationContainer>
   );
 };
 
 export default RootNavigator;
+
