@@ -1,7 +1,7 @@
 import React from 'react';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import AppTabs from './AppTabs';
-import GhagavadGeethaNavigation from '../../features/bhagavad-gita/navigation/GhagavadGeethaNavigation';
+import BhagavadGeethaNavigation from '../../features/bhagavad-gita/navigation/BhagavadGeethaNavigation';
 import WallpaperPreviewScreen from '../../features/wallpapers/screens/WallpaperPreviewScreen';
 
 const Stack = createNativeStackNavigator();
@@ -15,7 +15,7 @@ const MainStackNavigator = () => {
       initialRouteName="AppTabs"
     >
       <Stack.Screen name="AppTabs" component={AppTabs} />
-      <Stack.Screen name="BhagavadGita" component={GhagavadGeethaNavigation} />
+      <Stack.Screen name="BhagavadGita" component={BhagavadGeethaNavigation} />
       <Stack.Screen
         name="WallpaperPreview"
         component={WallpaperPreviewScreen}

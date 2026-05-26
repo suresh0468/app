@@ -1,18 +1,12 @@
 import React from 'react';
-import {
-  View,
-  Text,
-  StyleSheet,
-  FlatList,
-  ImageBackground,
-} from 'react-native';
+import { View, Text, StyleSheet, FlatList } from 'react-native';
 import { CHAPTERS } from '../data/chapters';
 import ChapterCard from '../components/ChapterCard';
 import { verticalScale, moderateScale } from '@src/utils/scalingUI';
 import StatusBarCover from '@src/components/layout/StatusBarCover';
 import NavBarCover from '@src/components/layout/NavBarCover';
 
-const GhagavadGeethaScreen = () => {
+const BhagavadGeethaScreen = () => {
   return (
     <>
       <View style={styles.container}>
@@ -63,4 +57,4 @@ const styles = StyleSheet.create({
   },
 });
 
-export default GhagavadGeethaScreen;
+export default BhagavadGeethaScreen;
