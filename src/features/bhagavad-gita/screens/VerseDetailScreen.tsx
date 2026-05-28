@@ -1,24 +1,33 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React from 'react';
 import {
   View,
   Text,
   StyleSheet,
   ScrollView,
   TouchableOpacity,
-  Animated,
-  Share,
-  Image,
 } from 'react-native';
 import { useNavigation, useRoute, RouteProp } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { Verse } from '../types';
 import { scale, verticalScale, moderateScale } from '@src/utils/scalingUI';
 import StatusBarCover from '@src/components/layout/StatusBarCover';
-import Tts from 'react-native-tts';
+import useTts, { TtsStatus, HighlightRange } from '@src/hooks/useTts';
 
-// Initialize TTS
-Tts.setDefaultLanguage('te-IN');
-Tts.setDefaultRate(1, true); // Slower rate for clarity in spiritual verses
+// ── Colors from colors_guide.md ──
+const COLORS = {
+  backgroundPrimary: '#E8E5DF', // Soft Greige/Sand
+  backgroundSecondary: '#D8D2C2', // Soft Beige
+  charcoal: '#4A4A4A', // Charcoal
+  warmOchre: '#B8860B', // Warm Ochre
+  olive: '#8C7D5D', // Olive color matching the play button
+  goldenrod: '#DAA520', // Goldenrod
+  white: '#FFFFFF',
+  cardBackground: '#FAF8F5',
+  textDark: '#3A3A3A',
+  textMedium: '#5C5C5C',
+  textLight: '#7A7A7A',
+  border: '#D8D2C2',
+};
 
 type RootStackParamList = {
   VerseDetail: { verse: Verse };
@@ -28,324 +37,463 @@ type NavigationProp = NativeStackNavigationProp<RootStackParamList>;
 
 type VerseDetailRouteProp = RouteProp<RootStackParamList, 'VerseDetail'>;
 
+// ── TTS Player Bar Component ──
+interface TtsPlayerBarProps {
+  id: string;
+  text: string;
+  currentId: string | null;
+  status: TtsStatus;
+  onPlay: (id: string, text: string) => void;
+  onPause: () => void;
+  onResume: () => void;
+  style?: any;
+}
+
+const TtsPlayerBar = ({
+  id,
+  text,
+  currentId,
+  status,
+  onPlay,
+  onPause,
+  onResume,
+  style,
+}: TtsPlayerBarProps) => {
+  const isActive = currentId === id;
+
+  // Derive what this specific bar should show:
+  //  - Not active → always show ▶ Play (another section owns the engine)
+  //  - Active + playing → show ⏸ Pause
+  //  - Active + paused  → show ▶ Resume
+  //  - Active + idle    → show ▶ Play (finished naturally)
+  const barStatus: TtsStatus = isActive ? status : 'idle';
+
+  const handlePress = () => {
+    if (barStatus === 'playing') {
+      onPause();
+    } else if (barStatus === 'paused') {
+      onResume();
+    } else {
+      // 'idle' — start fresh from the beginning
+      onPlay(id, text);
+    }
+  };
+
+  const showPauseIcon = barStatus === 'playing';
+
+  return (
+    <View style={[styles.playerBarContainer, style]}>
+      <TouchableOpacity onPress={handlePress} style={styles.playBtn}>
+        {showPauseIcon ? (
+          // ⏸ Pause icon
+          <View style={styles.pauseIconContainer}>
+            <View style={styles.pauseBar} />
+            <View style={styles.pauseBar} />
+          </View>
+        ) : (
+          // ▶ Play / Resume icon
+          <View style={styles.playIcon} />
+        )}
+      </TouchableOpacity>
+    </View>
+  );
+};
+
+// ── Highlighted Text Component ──
+// Renders text with the currently spoken word highlighted in real time.
+interface HighlightedTextProps {
+  id: string;
+  text: string;
+  currentId: string | null;
+  highlightRange: HighlightRange | null;
+  style?: any;
+  highlightStyle?: any;
+}
+
+const HighlightedText = ({
+  id,
+  text,
+  currentId,
+  highlightRange,
+  style,
+  highlightStyle,
+}: HighlightedTextProps) => {
+  // Only highlight if this section is the active one and a range exists.
+  if (!highlightRange || currentId !== id) {
+    return <Text style={style}>{text}</Text>;
+  }
+
+  const { start, end } = highlightRange;
+  // Guard against out-of-bounds indices (can happen on resume edge cases).
+  const safeStart = Math.max(0, Math.min(start, text.length));
+  const safeEnd = Math.max(safeStart, Math.min(end, text.length));
+
+  const before = text.substring(0, safeStart);
+  const word = text.substring(safeStart, safeEnd);
+  const after = text.substring(safeEnd);
+
+  return (
+    <Text style={style}>
+      {before}
+      <Text style={[style, styles.highlight, highlightStyle]}>{word}</Text>
+      {after}
+    </Text>
+  );
+};
+
+// ── Header Component ──
+interface HeaderProps {
+  chapterNumber: number;
+  verseNumber: number;
+  onBack: () => void;
+}
+
+const Header = ({ chapterNumber, verseNumber, onBack }: HeaderProps) => (
+  <>
+    <StatusBarCover style={styles.statusBar} />
+    <View style={styles.header}>
+      <TouchableOpacity onPress={onBack} style={styles.backButton}>
+        <Text style={styles.backIcon}>‹</Text>
+      </TouchableOpacity>
+      <Text style={styles.headerTitle}>
+        CH. {chapterNumber} {'>'} VERSE {verseNumber}
+      </Text>
+      <View style={styles.backButton} />
+    </View>
+  </>
+);
+
+// ── Verse Card Component ──
+interface VerseCardProps {
+  text: string;
+  currentId: string | null;
+  highlightRange: HighlightRange | null;
+  playerProps: Omit<TtsPlayerBarProps, 'id' | 'text' | 'style'>;
+}
+
+const VerseCard = ({
+  text,
+  currentId,
+  highlightRange,
+  playerProps,
+}: VerseCardProps) => (
+  <View style={styles.verseCard}>
+    <HighlightedText
+      id="verse"
+      text={text}
+      currentId={currentId}
+      highlightRange={highlightRange}
+      style={styles.verseText}
+    />
+    <View style={styles.cardDivider} />
+    <TtsPlayerBar
+      id="verse"
+      text={text}
+      {...playerProps}
+      style={styles.cardPlayerBar}
+    />
+  </View>
+);
+
+// ── Meaning Section Component ──
+interface MeaningSectionProps {
+  meaning: string;
+  currentId: string | null;
+  highlightRange: HighlightRange | null;
+  playerProps: Omit<TtsPlayerBarProps, 'id' | 'text' | 'style'>;
+}
+
+const MeaningSection = ({
+  meaning,
+  currentId,
+  highlightRange,
+  playerProps,
+}: MeaningSectionProps) => (
+  <View style={styles.meaningSection}>
+    <Text style={styles.meaningText}>
+      <Text style={styles.meaningLabel}>Meaning: </Text>
+    </Text>
+    <HighlightedText
+      id="meaning"
+      text={meaning}
+      currentId={currentId}
+      highlightRange={highlightRange}
+      style={styles.meaningText}
+    />
+    <TtsPlayerBar
+      id="meaning"
+      text={meaning}
+      {...playerProps}
+      style={styles.floatingPlayerBar}
+    />
+  </View>
+);
+
+// ── Purport Section Component ──
+interface PurportSectionProps {
+  explanation: string;
+  currentId: string | null;
+  highlightRange: HighlightRange | null;
+  playerProps: Omit<TtsPlayerBarProps, 'id' | 'text' | 'style'>;
+}
+
+const PurportSection = ({
+  explanation,
+  currentId,
+  highlightRange,
+  playerProps,
+}: PurportSectionProps) => (
+  <View style={styles.purportSection}>
+    <Text style={styles.purportTitle}>In-Depth Meaning (Purport)</Text>
+    <HighlightedText
+      id="purport"
+      text={explanation}
+      currentId={currentId}
+      highlightRange={highlightRange}
+      style={styles.purportText}
+    />
+    <View style={styles.cardDivider} />
+    <TtsPlayerBar
+      id="purport"
+      text={explanation}
+      {...playerProps}
+      style={styles.cardPlayerBar}
+    />
+  </View>
+);
+
+// ── Main Screen ──
 const VerseDetailScreen = () => {
   const navigation = useNavigation<NavigationProp>();
   const route = useRoute<VerseDetailRouteProp>();
   const { verse } = route.params;
 
-  const [currentIdx, setCurrentIdx] = useState(0);
-  const [nextIdx, setNextIdx] = useState<number | null>(null);
-  const fadeAnim = useRef(new Animated.Value(0)).current;
+  const { currentId, status, highlightRange, play, pause, resume } = useTts();
 
-  // Image slideshow logic with cross-fade
-  useEffect(() => {
-    if (verse.images.length <= 1) return;
-
-    const interval = setInterval(() => {
-      const next = (currentIdx + 1) % verse.images.length;
-      setNextIdx(next);
-      fadeAnim.setValue(0);
-
-      Animated.timing(fadeAnim, {
-        toValue: 1,
-        duration: 1500, // Smooth transition duration
-        useNativeDriver: true,
-      }).start(({ finished }) => {
-        if (finished) {
-          setCurrentIdx(next);
-          setNextIdx(null);
-        }
-      });
-    }, 10000);
-
-    return () => clearInterval(interval);
-  }, [currentIdx, verse.images.length, fadeAnim]);
-
-  const getImageSource = (img: any) => {
-    return typeof img === 'string' ? { uri: img } : img;
-  };
-
-  // TTS cleanup
-  useEffect(() => {
-    return () => {
-      Tts.stop();
-    };
-  }, []);
-
-  const handleSpeak = (text: string) => {
-    Tts.stop();
-    Tts.speak(text);
-  };
-
-  const onShare = async () => {
-    try {
-      await Share.share({
-        message: `${verse.text}\n\nMeaning: ${verse.meaning}`,
-      });
-    } catch (error) {
-      console.error(error);
-    }
+  const playerProps = {
+    currentId,
+    status,
+    onPlay: play,
+    onPause: pause,
+    onResume: resume,
   };
 
   return (
     <View style={styles.container}>
-      <StatusBarCover style={styles.statusBar} />
-
-      <View style={styles.headerOverlay}>
-        <TouchableOpacity
-          onPress={() => navigation.goBack()}
-          style={styles.iconButton}
-        >
-          <Text style={styles.headerIcon}>←</Text>
-        </TouchableOpacity>
-        <Text style={styles.headerTitle}>శ్రీమద్భగవద్గీత</Text>
-        <TouchableOpacity onPress={onShare} style={styles.iconButton}>
-          <Text style={styles.headerIcon}>షేర్</Text>
-        </TouchableOpacity>
-      </View>
-      {/* Fixed Image Header Area */}
-      <View style={styles.imageContainer}>
-        {/* Base Image */}
-        <Image
-          source={getImageSource(verse.images[currentIdx])}
-          style={styles.verseImage}
-          resizeMode="cover"
-        />
-
-        {/* Cross-fading Overlaid Image */}
-        {nextIdx !== null && (
-          <Animated.Image
-            source={getImageSource(verse.images[nextIdx])}
-            style={[styles.verseImage, { opacity: fadeAnim }]}
-            resizeMode="cover"
-          />
-        )}
-      </View>
+      <Header
+        chapterNumber={verse.chapterNumber}
+        verseNumber={verse.verseNumber}
+        onBack={() => navigation.goBack()}
+      />
 
       <ScrollView
         style={styles.scrollView}
         contentContainerStyle={styles.scrollContent}
         showsVerticalScrollIndicator={false}
       >
-        {/* Sloka Section */}
-        <View style={styles.slokaSection}>
-          <View style={styles.sectionHeaderRow}>
-            <Text style={styles.slokaText}>{verse.text}</Text>
-            <TouchableOpacity
-              onPress={() => handleSpeak(verse.text)}
-              style={styles.playButton}
-            >
-              <Text style={styles.playIcon}>🔊</Text>
-            </TouchableOpacity>
-          </View>
-          {verse.transliteration && (
-            <Text style={styles.transliterationText}>
-              {verse.transliteration}
-            </Text>
-          )}
-          <View style={styles.divider} />
-        </View>
+        <VerseCard
+          text={verse.text}
+          currentId={currentId}
+          highlightRange={highlightRange}
+          playerProps={playerProps}
+        />
 
-        {/* Meaning Section */}
-        <View style={styles.section}>
-          <View style={styles.sectionHeader}>
-            <View style={styles.sectionHeaderTitleRow}>
-              <View style={styles.iconCircle}>
-                <Text style={styles.sectionIcon}>💡</Text>
-              </View>
-              <Text style={styles.sectionTitle}>సరళ భావం • SIMPLE MEANING</Text>
-            </View>
-            <TouchableOpacity
-              onPress={() => handleSpeak(verse.meaning)}
-              style={styles.playButtonSmall}
-            >
-              <Text style={styles.playIconSmall}>🔊</Text>
-            </TouchableOpacity>
-          </View>
-          <View style={styles.meaningCard}>
-            <Text style={styles.meaningText}>{verse.meaning}</Text>
-          </View>
-        </View>
+        <MeaningSection
+          meaning={verse.meaning}
+          currentId={currentId}
+          highlightRange={highlightRange}
+          playerProps={playerProps}
+        />
 
-        {/* Explanation Section */}
-        <View style={styles.section}>
-          <View style={styles.sectionHeader}>
-            <View style={styles.sectionHeaderTitleRow}>
-              <View style={styles.iconCircle}>
-                <Text style={styles.sectionIcon}>📖</Text>
-              </View>
-              <Text style={styles.sectionTitle}>
-                తాత్పర్యం / వ్యాఖ్యానం • EXPLANATION
-              </Text>
-            </View>
-            <TouchableOpacity
-              onPress={() => handleSpeak(verse.explanation)}
-              style={styles.playButtonSmall}
-            >
-              <Text style={styles.playIconSmall}>🔊</Text>
-            </TouchableOpacity>
-          </View>
-          <View style={styles.explanationCard}>
-            <Text style={styles.explanationText}>{verse.explanation}</Text>
-          </View>
-        </View>
-
-        <View style={{ height: verticalScale(100) }} />
+        <PurportSection
+          explanation={verse.explanation}
+          currentId={currentId}
+          highlightRange={highlightRange}
+          playerProps={playerProps}
+        />
       </ScrollView>
     </View>
   );
 };
 
+// ── Styles ──
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#FAF9F6',
+    backgroundColor: COLORS.backgroundPrimary,
   },
   statusBar: {
-    backgroundColor: 'transparent',
+    backgroundColor: COLORS.backgroundPrimary,
   },
-  imageContainer: {
-    height: verticalScale(250),
-    zIndex: 10,
+
+  // ── Word Highlight (TTS karaoke) ──
+  highlight: {
+    backgroundColor: '#FFE082', // warm amber highlight
+    color: '#3A2A00',           // dark brown text for contrast on amber
+    fontWeight: 'bold',
+    borderRadius: 3,
   },
-  verseImage: {
-    backgroundColor: '#000',
-    position: 'absolute',
-    height: '100%',
-    width: '100%',
-  },
-  headerOverlay: {
+
+  // ── Header ──
+  header: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
     paddingHorizontal: scale(16),
-    paddingTop: verticalScale(10),
+    backgroundColor: COLORS.backgroundPrimary,
+    borderBottomWidth: StyleSheet.hairlineWidth,
+    borderBottomColor: COLORS.border,
+  },
+  backButton: {
+    padding: moderateScale(8),
+    width: moderateScale(40),
+    alignItems: 'center',
+  },
+  backIcon: {
+    fontSize: moderateScale(28),
+    color: COLORS.charcoal,
+    fontWeight: '300',
   },
   headerTitle: {
-    fontSize: moderateScale(18),
-    fontWeight: 'bold',
-    color: '#E67E22',
+    fontSize: moderateScale(13),
+    fontWeight: '600',
+    color: COLORS.textMedium,
+    letterSpacing: 1.5,
     textAlign: 'center',
   },
-  headerIcon: {
-    fontSize: moderateScale(24),
-    color: '#E67E22',
-  },
-  iconButton: {
-    padding: moderateScale(8),
-  },
+
+  // ── ScrollView ──
   scrollView: {
     flex: 1,
   },
   scrollContent: {
     paddingHorizontal: scale(20),
-    paddingBottom: verticalScale(40),
+    paddingBottom: verticalScale(10),
     paddingTop: verticalScale(20),
   },
-  slokaSection: {
-    alignItems: 'center',
+
+  // ── Verse Card ──
+  verseCard: {
+    backgroundColor: COLORS.white,
+    borderRadius: moderateScale(16),
     marginBottom: verticalScale(24),
-  },
-  slokaText: {
-    fontSize: moderateScale(20),
-    fontWeight: 'bold',
-    color: '#5D4037',
-    textAlign: 'center',
-    lineHeight: verticalScale(32),
-    marginBottom: verticalScale(12),
-  },
-  transliterationText: {
-    fontSize: moderateScale(14),
-    color: '#8D6E63',
-    textAlign: 'center',
-    fontStyle: 'italic',
-    marginBottom: verticalScale(16),
-  },
-  divider: {
-    width: scale(60),
-    height: verticalScale(2),
-    backgroundColor: '#FFE0B2',
-    marginTop: verticalScale(8),
-  },
-  section: {
-    marginBottom: verticalScale(24),
-  },
-  sectionHeader: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    marginBottom: verticalScale(12),
-  },
-  sectionHeaderRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    width: '100%',
-    paddingHorizontal: scale(20),
-  },
-  sectionHeaderTitleRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-  },
-  playButton: {
-    padding: moderateScale(8),
-    marginLeft: scale(8),
-  },
-  playButtonSmall: {
-    padding: moderateScale(4),
-  },
-  playIcon: {
-    fontSize: moderateScale(20),
-  },
-  playIconSmall: {
-    fontSize: moderateScale(16),
-  },
-  iconCircle: {
-    width: moderateScale(32),
-    height: moderateScale(32),
-    borderRadius: moderateScale(16),
-    backgroundColor: '#FFF3E0',
-    justifyContent: 'center',
-    alignItems: 'center',
-    marginRight: scale(12),
-  },
-  sectionIcon: {
-    fontSize: moderateScale(16),
-  },
-  sectionTitle: {
-    fontSize: moderateScale(11),
-    fontWeight: 'bold',
-    color: '#795548',
-    letterSpacing: 0.5,
-  },
-  meaningCard: {
-    backgroundColor: '#FFF8F1',
-    borderRadius: moderateScale(16),
-    padding: moderateScale(20),
     borderWidth: 1,
-    borderColor: '#FFE0B2',
-  },
-  meaningText: {
-    fontSize: moderateScale(16),
-    color: '#3E2723',
-    lineHeight: verticalScale(26),
-  },
-  explanationCard: {
-    backgroundColor: '#FFFFFF',
-    borderRadius: moderateScale(16),
-    padding: moderateScale(20),
-    borderWidth: 1,
-    borderColor: '#F0F0F0',
+    borderColor: COLORS.border,
     shadowColor: '#000',
     shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.05,
-    shadowRadius: 4,
+    shadowOpacity: 0.04,
+    shadowRadius: 8,
     elevation: 2,
+    overflow: 'hidden', // to keep border radius clean
   },
-  explanationText: {
+  verseText: {
+    fontSize: moderateScale(20),
+    fontWeight: 'bold',
+    color: COLORS.charcoal,
+    textAlign: 'center',
+    lineHeight: verticalScale(34),
+    paddingHorizontal: moderateScale(24),
+    paddingTop: moderateScale(28),
+    paddingBottom: moderateScale(20),
+  },
+
+  // ── Meaning Section ──
+  meaningSection: {
+    marginBottom: verticalScale(20),
+    paddingHorizontal: scale(4),
+  },
+  meaningLabel: {
     fontSize: moderateScale(15),
-    color: '#4E342E',
+    fontWeight: 'bold',
+    color: COLORS.textDark,
+  },
+  meaningText: {
+    fontSize: moderateScale(15),
+    color: COLORS.textMedium,
     lineHeight: verticalScale(24),
+    marginBottom: verticalScale(12),
+  },
+
+  // ── Purport Section ──
+  purportSection: {
+    backgroundColor: COLORS.cardBackground,
+    borderRadius: moderateScale(16),
+    borderWidth: 1,
+    borderColor: COLORS.border,
+    overflow: 'hidden',
+  },
+  purportTitle: {
+    fontSize: moderateScale(16),
+    fontWeight: 'bold',
+    color: COLORS.textDark,
+    marginBottom: verticalScale(14),
+    paddingHorizontal: moderateScale(24),
+    paddingTop: moderateScale(24),
+  },
+  purportText: {
+    fontSize: moderateScale(14),
+    color: COLORS.textMedium,
+    lineHeight: verticalScale(23),
+    paddingHorizontal: moderateScale(24),
+    paddingBottom: moderateScale(20),
+  },
+
+  // ── Player Bar Styles ──
+  playerBarContainer: {
+    flexDirection: 'row',
+    justifyContent: 'center',
+    alignItems: 'center',
+    paddingVertical: verticalScale(12),
+    backgroundColor: '#FAF8F5',
+  },
+  cardPlayerBar: {
+    backgroundColor: '#F5F2E9', // slightly darker bottom section for cards
+  },
+  floatingPlayerBar: {
+    backgroundColor: '#FAF8F5',
+    borderRadius: moderateScale(12),
+    borderWidth: 1,
+    borderColor: COLORS.border,
+  },
+  cardDivider: {
+    height: 1,
+    backgroundColor: COLORS.border,
+    opacity: 0.5,
+  },
+  playBtn: {
+    width: moderateScale(36),
+    height: moderateScale(36),
+    borderRadius: moderateScale(18),
+    backgroundColor: COLORS.olive,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  playIcon: {
+    width: 0,
+    height: 0,
+    backgroundColor: 'transparent',
+    borderStyle: 'solid',
+    borderLeftWidth: moderateScale(12),
+    borderRightWidth: 0,
+    borderBottomWidth: moderateScale(8),
+    borderTopWidth: moderateScale(8),
+    borderLeftColor: COLORS.white,
+    borderRightColor: 'transparent',
+    borderBottomColor: 'transparent',
+    borderTopColor: 'transparent',
+    marginLeft: moderateScale(4), // visual center adjustment
+  },
+  pauseIconContainer: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    width: moderateScale(12),
+    height: moderateScale(14),
+  },
+  pauseBar: {
+    width: moderateScale(4),
+    height: '100%',
+    backgroundColor: COLORS.white,
+    borderRadius: 1,
   },
 });
 
