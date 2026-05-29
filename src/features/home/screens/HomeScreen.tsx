@@ -5,7 +5,6 @@ import {
   StyleSheet,
   TouchableOpacity,
   ScrollView,
-  Image,
 } from 'react-native';
 import StatusBarCover from '@src/components/layout/StatusBarCover';
 import { moderateScale, scale, verticalScale } from '@src/utils/scalingUI';
@@ -19,7 +18,6 @@ const HomeScreen = () => {
       id: 'geet',
       title: 'Bhagavad Gita',
       subtitle: 'The Song of God',
-      image: require('@src/assets/chapter_1.png'), // Using existing asset for now
       route: 'BhagavadGita',
     },
     {
@@ -52,9 +50,6 @@ const HomeScreen = () => {
                 <Text style={styles.cardTitle}>{item.title}</Text>
                 <Text style={styles.cardSubtitle}>{item.subtitle}</Text>
               </View>
-              {item.image && (
-                <Image source={item.image} style={styles.cardImage} />
-              )}
             </View>
           </TouchableOpacity>
         ))}
