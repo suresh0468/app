@@ -4,7 +4,17 @@ import { Platform, Alert } from 'react-native';
 
 // ── Constants ──
 const TTS_LANGUAGE = 'te-IN';
-const TTS_RATE = 1.1;
+const DEFAULT_RATE = 0.5;
+export const MIN_RATE = 0.01;
+export const MAX_RATE = 0.99;
+const RATE_STEP = 0.05;
+
+/** Preset speed options for the UI speed controller. */
+export const SPEED_PRESETS = [
+  { label: 'Slower', value: 0.3 },
+  { label: 'Normal', value: 0.5 },
+  { label: 'Faster', value: 0.8 },
+] as const;
 
 /**
  * Status of the TTS engine for a given section:
@@ -54,7 +64,9 @@ export interface HighlightRange {
  * Returns { success: true } when everything is configured, or
  * { success: false, reason: string } when an unrecoverable error occurs.
  */
-const initializeTtsEngine = async (): Promise<{
+const initializeTtsEngine = async (
+  rate: number,
+): Promise<{
   success: boolean;
   reason?: string;
 }> => {
@@ -126,7 +138,7 @@ const initializeTtsEngine = async (): Promise<{
 
   // ── Step 3: Set the speaking rate ──
   try {
-    await Tts.setDefaultRate(TTS_RATE, true);
+    await Tts.setDefaultRate(rate, false);
   } catch (err: any) {
     // Non-critical — log and continue.
     console.warn('[useTts] setDefaultRate failed:', err);
@@ -167,6 +179,7 @@ const useTts = () => {
   const [highlightRange, setHighlightRange] = useState<HighlightRange | null>(
     null,
   );
+  const [rate, setRateState] = useState(DEFAULT_RATE);
 
   // ── Engine readiness state ──
   const [engineState, setEngineState] = useState<TtsEngineState>('initializing');
@@ -199,6 +212,10 @@ const useTts = () => {
   const engineStateRef = useRef<TtsEngineState>('initializing');
   engineStateRef.current = engineState;
 
+  // Mirror of rate in a ref so callbacks always see latest value.
+  const rateRef = useRef(DEFAULT_RATE);
+  rateRef.current = rate;
+
   const resetHighlight = () => setHighlightRange(null);
 
   // ── Engine initialization ──
@@ -206,7 +223,7 @@ const useTts = () => {
     setEngineState('initializing');
     setEngineError(null);
 
-    const result = await initializeTtsEngine();
+    const result = await initializeTtsEngine(rateRef.current);
 
     if (result.success) {
       setEngineState('ready');
@@ -384,6 +401,44 @@ const useTts = () => {
     lastCharIndexRef.current = 0;
   };
 
+  /**
+   * setRate — Change the speech speed.
+   *
+   * If TTS is currently playing, it seamlessly restarts from the
+   * last spoken position at the new speed.
+   *
+   * @param newRate — Normalized rate between 0.01 and 0.99.
+   */
+  const setRate = async (newRate: number) => {
+    const clamped = Math.round(Math.max(MIN_RATE, Math.min(MAX_RATE, newRate)) * 100) / 100;
+    setRateState(clamped);
+
+    try {
+      await Tts.setDefaultRate(clamped, false);
+    } catch (err: any) {
+      console.warn('[useTts] setDefaultRate failed:', err);
+    }
+
+    // If currently playing, restart from current position at the new speed.
+    if (statusRef.current === 'playing' && currentTextRef.current) {
+      const offset = lastCharIndexRef.current;
+      const remainingText = currentTextRef.current.substring(offset);
+
+      if (!remainingText.trim()) return;
+
+      Tts.stop();
+      resumeOffsetRef.current = offset;
+      setStatus('playing');
+      Tts.speak(remainingText);
+    }
+  };
+
+  /** Increment rate by one step. */
+  const incrementRate = () => setRate(rateRef.current + RATE_STEP);
+
+  /** Decrement rate by one step. */
+  const decrementRate = () => setRate(rateRef.current - RATE_STEP);
+
   return {
     // ── Engine readiness ──
     /** Current engine state: 'initializing' | 'ready' | 'error' */
@@ -411,6 +466,16 @@ const useTts = () => {
     resume,
     /** Fully stop and discard position. */
     stop,
+
+    // ── Speed control ──
+    /** Current normalized speech rate (0.01–0.99). */
+    rate,
+    /** Set an exact rate value. Handles mid-speech changes seamlessly. */
+    setRate,
+    /** Bump rate up by one step (0.05). */
+    incrementRate,
+    /** Bump rate down by one step (0.05). */
+    decrementRate,
   };
 };
 
