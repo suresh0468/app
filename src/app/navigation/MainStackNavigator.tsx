@@ -19,9 +19,6 @@ const MainStackNavigator = () => {
       <Stack.Screen
         name="WallpaperPreview"
         component={WallpaperPreviewScreen}
-        options={{
-          animation: 'fade',
-        }}
       />
     </Stack.Navigator>
   );

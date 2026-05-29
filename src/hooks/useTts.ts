@@ -1,10 +1,10 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, useCallback } from 'react';
 import Tts from 'react-native-tts';
+import { Platform, Alert } from 'react-native';
 
-// ── One-time TTS engine configuration ──
-// Called once at module level so settings apply globally across all screens.
-Tts.setDefaultLanguage('te-IN');
-Tts.setDefaultRate(1.1, true);
+// ── Constants ──
+const TTS_LANGUAGE = 'te-IN';
+const TTS_RATE = 1.1;
 
 /**
  * Status of the TTS engine for a given section:
@@ -16,6 +16,15 @@ Tts.setDefaultRate(1.1, true);
 export type TtsStatus = 'idle' | 'playing' | 'paused';
 
 /**
+ * Readiness state of the TTS engine itself (separate from speech status):
+ *
+ *  'initializing'  — Engine check / language download in progress.
+ *  'ready'         — Engine is initialized and language is available.
+ *  'error'         — Engine init failed (no engine, missing data, etc.).
+ */
+export type TtsEngineState = 'initializing' | 'ready' | 'error';
+
+/**
  * The character range (in the original full text) of the word
  * currently being spoken. null when TTS is idle or paused.
  */
@@ -23,6 +32,108 @@ export interface HighlightRange {
   start: number;
   end: number;
 }
+
+/**
+ * initializeTtsEngine
+ *
+ * Runs the full TTS readiness check recommended by react-native-tts:
+ *
+ * 1. getInitStatus()  — Verifies a TTS engine exists on the device.
+ *    • Resolves immediately on iOS/Windows.
+ *    • On Android, rejects with { code: 'no_engine' } if none is installed.
+ *      → We call requestInstallEngine() to open the Play Store prompt.
+ *
+ * 2. setDefaultLanguage(TTS_LANGUAGE) — Configures the target language.
+ *    • On Android, rejects with { code: 'lang_missing_data' } or
+ *      { code: 'lang_not_supported' } if the voice data isn't downloaded.
+ *      → We call requestInstallData() to open the system language-download
+ *        Activity so the user can install the required voice pack.
+ *
+ * 3. setDefaultRate(TTS_RATE) — Configures speaking speed.
+ *
+ * Returns { success: true } when everything is configured, or
+ * { success: false, reason: string } when an unrecoverable error occurs.
+ */
+const initializeTtsEngine = async (): Promise<{
+  success: boolean;
+  reason?: string;
+}> => {
+  // ── Step 1: Check that a TTS engine exists ──
+  try {
+    await Tts.getInitStatus();
+  } catch (err: any) {
+    if (err?.code === 'no_engine') {
+      // No TTS engine on device — prompt user to install one.
+      try {
+        await Tts.requestInstallEngine();
+        // The user may have installed an engine. Re-check.
+        // Note: on many devices the app needs a restart after engine install,
+        // so this second check may still fail — that's expected.
+        await Tts.getInitStatus();
+      } catch {
+        return {
+          success: false,
+          reason:
+            'No text-to-speech engine found. Please install Google Text-to-Speech from the Play Store and restart the app.',
+        };
+      }
+    } else {
+      return {
+        success: false,
+        reason: `TTS engine initialization failed: ${err?.message ?? 'Unknown error'}`,
+      };
+    }
+  }
+
+  // ── Step 2: Set the target language ──
+  try {
+    await Tts.setDefaultLanguage(TTS_LANGUAGE);
+  } catch (err: any) {
+    const code = err?.code;
+
+    if (code === 'lang_missing_data' || code === 'lang_not_supported') {
+      // Language voice data needs to be downloaded.
+      // Show an explanatory alert, then open the system download activity.
+      if (Platform.OS === 'android') {
+        Alert.alert(
+          'Language Download Required',
+          `The Telugu (${TTS_LANGUAGE}) voice data is not installed on this device. ` +
+            'You will be redirected to download the required language pack.',
+          [
+            {
+              text: 'Download',
+              onPress: () => {
+                Tts.requestInstallData();
+              },
+            },
+            { text: 'Cancel', style: 'cancel' },
+          ],
+        );
+      }
+      return {
+        success: false,
+        reason: `Telugu voice data is not available. Please download the "${TTS_LANGUAGE}" language pack in your device's TTS settings.`,
+      };
+    }
+
+    // Other unexpected errors — still allow the engine to work; it may
+    // fall back to the device default language.
+    console.warn(
+      `[useTts] setDefaultLanguage("${TTS_LANGUAGE}") failed:`,
+      err,
+    );
+  }
+
+  // ── Step 3: Set the speaking rate ──
+  try {
+    await Tts.setDefaultRate(TTS_RATE, true);
+  } catch (err: any) {
+    // Non-critical — log and continue.
+    console.warn('[useTts] setDefaultRate failed:', err);
+  }
+
+  return { success: true };
+};
 
 /**
  * useTts
@@ -33,8 +144,13 @@ export interface HighlightRange {
  * `tts-progress` event and slicing the original text from that offset
  * when the user resumes.
  *
+ * The hook also performs a one-time engine readiness check and exposes
+ * `engineState` so the UI can show a loading indicator while the engine
+ * initializes, or an error state if it fails.
+ *
  * Usage:
- *   const { status, currentId, highlightRange, play, pause, resume } = useTts();
+ *   const { engineState, engineError, status, currentId, highlightRange,
+ *           play, pause, resume, retryInit } = useTts();
  *
  *   // Start speaking a section from the beginning:
  *   play('verse', fullText);
@@ -51,6 +167,10 @@ const useTts = () => {
   const [highlightRange, setHighlightRange] = useState<HighlightRange | null>(
     null,
   );
+
+  // ── Engine readiness state ──
+  const [engineState, setEngineState] = useState<TtsEngineState>('initializing');
+  const [engineError, setEngineError] = useState<string | null>(null);
 
   // ── Refs (never cause re-renders, always up-to-date in callbacks) ──
 
@@ -75,9 +195,31 @@ const useTts = () => {
   const currentIdRef = useRef<string | null>(null);
   currentIdRef.current = currentId;
 
+  // Mirror of engineState in a ref for guards in play().
+  const engineStateRef = useRef<TtsEngineState>('initializing');
+  engineStateRef.current = engineState;
+
   const resetHighlight = () => setHighlightRange(null);
 
+  // ── Engine initialization ──
+  const runInit = useCallback(async () => {
+    setEngineState('initializing');
+    setEngineError(null);
+
+    const result = await initializeTtsEngine();
+
+    if (result.success) {
+      setEngineState('ready');
+    } else {
+      setEngineState('error');
+      setEngineError(result.reason ?? 'TTS initialization failed.');
+    }
+  }, []);
+
   useEffect(() => {
+    // Run initialization on mount.
+    runInit();
+
     const onStart = Tts.addEventListener('tts-start', () => {
       setStatus('playing');
     }) as any;
@@ -112,7 +254,21 @@ const useTts = () => {
       // play() manage their own state transitions after calling Tts.stop().
     }) as any;
 
-    const onError = Tts.addEventListener('tts-error', () => {
+    const onError = Tts.addEventListener('tts-error', (event: any) => {
+      const errorCode = event?.code;
+
+      // If the error is specifically about missing language data,
+      // surface it as an engine-level error so the UI can show a prompt.
+      if (
+        errorCode === 'lang_missing_data' ||
+        errorCode === 'not_installed_yet'
+      ) {
+        setEngineState('error');
+        setEngineError(
+          `Telugu voice data is not available. Please download the "${TTS_LANGUAGE}" language pack in your device's TTS settings.`,
+        );
+      }
+
       setStatus('idle');
       setCurrentId(null);
       resetHighlight();
@@ -129,16 +285,40 @@ const useTts = () => {
       onError.remove();
       Tts.stop();
     };
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   /**
    * play — Start speaking a new section from the very beginning.
    * Stops whatever is currently playing (even if paused).
    *
+   * Guarded: will not speak if the engine is not ready.
+   *
    * @param id   — Unique identifier for this section (e.g. 'verse', 'meaning').
    * @param text — The full text to speak.
    */
   const play = (id: string, text: string) => {
+    if (engineStateRef.current !== 'ready') {
+      if (engineStateRef.current === 'initializing') {
+        // Engine is still booting up — silently ignore; the button should
+        // already be showing a loading indicator.
+        return;
+      }
+      // Engine failed — alert the user.
+      Alert.alert(
+        'Text-to-Speech Unavailable',
+        'The TTS engine could not be initialized. Please check your device\'s TTS settings and try again.',
+        [
+          {
+            text: 'Retry',
+            onPress: () => runInit(),
+          },
+          { text: 'OK', style: 'cancel' },
+        ],
+      );
+      return;
+    }
+
     Tts.stop();
 
     // Reset tracking state for the new section.
@@ -205,6 +385,15 @@ const useTts = () => {
   };
 
   return {
+    // ── Engine readiness ──
+    /** Current engine state: 'initializing' | 'ready' | 'error' */
+    engineState,
+    /** Human-readable error message when engineState === 'error', null otherwise. */
+    engineError,
+    /** Re-run engine initialization (e.g. after user installs language data). */
+    retryInit: runInit,
+
+    // ── Speech state ──
     /** Current TTS status: 'idle' | 'playing' | 'paused' */
     status,
     /** ID of the section currently playing or paused, null if idle. */

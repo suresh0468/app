@@ -5,13 +5,14 @@ import {
   StyleSheet,
   ScrollView,
   TouchableOpacity,
+  ActivityIndicator,
 } from 'react-native';
 import { useNavigation, useRoute, RouteProp } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { Verse } from '../types';
 import { scale, verticalScale, moderateScale } from '@src/utils/scalingUI';
 import StatusBarCover from '@src/components/layout/StatusBarCover';
-import useTts, { TtsStatus, HighlightRange } from '@src/hooks/useTts';
+import useTts, { TtsStatus, TtsEngineState, HighlightRange } from '@src/hooks/useTts';
 
 // ── Colors from colors_guide.md ──
 const COLORS = {
@@ -43,6 +44,7 @@ interface TtsPlayerBarProps {
   text: string;
   currentId: string | null;
   status: TtsStatus;
+  engineState: TtsEngineState;
   onPlay: (id: string, text: string) => void;
   onPause: () => void;
   onResume: () => void;
@@ -54,12 +56,15 @@ const TtsPlayerBar = ({
   text,
   currentId,
   status,
+  engineState,
   onPlay,
   onPause,
   onResume,
   style,
 }: TtsPlayerBarProps) => {
   const isActive = currentId === id;
+  const isInitializing = engineState === 'initializing';
+  const isEngineError = engineState === 'error';
 
   // Derive what this specific bar should show:
   //  - Not active → always show ▶ Play (another section owns the engine)
@@ -69,6 +74,8 @@ const TtsPlayerBar = ({
   const barStatus: TtsStatus = isActive ? status : 'idle';
 
   const handlePress = () => {
+    if (isInitializing) return; // ignore taps while engine boots
+
     if (barStatus === 'playing') {
       onPause();
     } else if (barStatus === 'paused') {
@@ -83,8 +90,18 @@ const TtsPlayerBar = ({
 
   return (
     <View style={[styles.playerBarContainer, style]}>
-      <TouchableOpacity onPress={handlePress} style={styles.playBtn}>
-        {showPauseIcon ? (
+      <TouchableOpacity
+        onPress={handlePress}
+        style={[
+          styles.playBtn,
+          isEngineError && styles.playBtnDisabled,
+        ]}
+        activeOpacity={isInitializing ? 1 : 0.7}
+      >
+        {isInitializing ? (
+          // ⏳ Loading spinner while engine initializes
+          <ActivityIndicator size="small" color={COLORS.white} />
+        ) : showPauseIcon ? (
           // ⏸ Pause icon
           <View style={styles.pauseIconContainer}>
             <View style={styles.pauseBar} />
@@ -262,17 +279,43 @@ const PurportSection = ({
   </View>
 );
 
+// ── TTS Engine Error Banner ──
+interface EngineErrorBannerProps {
+  error: string;
+  onRetry: () => void;
+}
+
+const EngineErrorBanner = ({ error, onRetry }: EngineErrorBannerProps) => (
+  <View style={styles.errorBanner}>
+    <Text style={styles.errorBannerText}>⚠ {error}</Text>
+    <TouchableOpacity onPress={onRetry} style={styles.retryButton}>
+      <Text style={styles.retryButtonText}>Retry</Text>
+    </TouchableOpacity>
+  </View>
+);
+
 // ── Main Screen ──
 const VerseDetailScreen = () => {
   const navigation = useNavigation<NavigationProp>();
   const route = useRoute<VerseDetailRouteProp>();
   const { verse } = route.params;
 
-  const { currentId, status, highlightRange, play, pause, resume } = useTts();
+  const {
+    engineState,
+    engineError,
+    retryInit,
+    currentId,
+    status,
+    highlightRange,
+    play,
+    pause,
+    resume,
+  } = useTts();
 
   const playerProps = {
     currentId,
     status,
+    engineState,
     onPlay: play,
     onPause: pause,
     onResume: resume,
@@ -291,6 +334,10 @@ const VerseDetailScreen = () => {
         contentContainerStyle={styles.scrollContent}
         showsVerticalScrollIndicator={false}
       >
+        {engineState === 'error' && engineError && (
+          <EngineErrorBanner error={engineError} onRetry={retryInit} />
+        )}
+
         <VerseCard
           text={verse.text}
           currentId={currentId}
@@ -468,6 +515,9 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
   },
+  playBtnDisabled: {
+    opacity: 0.4,
+  },
   playIcon: {
     width: 0,
     height: 0,
@@ -494,6 +544,37 @@ const styles = StyleSheet.create({
     height: '100%',
     backgroundColor: COLORS.white,
     borderRadius: 1,
+  },
+
+  // ── Engine Error Banner ──
+  errorBanner: {
+    backgroundColor: '#FFF3E0',
+    borderWidth: 1,
+    borderColor: '#FFB74D',
+    borderRadius: moderateScale(12),
+    padding: moderateScale(14),
+    marginBottom: verticalScale(16),
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+  },
+  errorBannerText: {
+    flex: 1,
+    fontSize: moderateScale(12),
+    color: '#E65100',
+    lineHeight: moderateScale(18),
+    marginRight: moderateScale(12),
+  },
+  retryButton: {
+    backgroundColor: COLORS.olive,
+    borderRadius: moderateScale(8),
+    paddingHorizontal: moderateScale(14),
+    paddingVertical: moderateScale(6),
+  },
+  retryButtonText: {
+    fontSize: moderateScale(12),
+    fontWeight: '600',
+    color: COLORS.white,
   },
 });
 
