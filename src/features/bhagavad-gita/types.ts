@@ -6,7 +6,6 @@ export interface Verse {
   transliteration?: string;
   meaning: string;
   explanation: string;
-  images: any[];
 }
 
 export interface Chapter {

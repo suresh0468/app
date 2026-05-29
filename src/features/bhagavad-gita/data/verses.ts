@@ -71,11 +71,6 @@ export const VERSES: Record<number, Verse[]> = {
 
 శ్రీకృష్ణుడు ధర్మాన్ని స్థాపించడానికి నిలిచాడు.
 అందువల్ల పాండవులు విజయాన్ని పొందారు.`,
-      images: [
-        require('../../../assets/bhagavad-gita/verse_1_1/sanjaya_dhritarashtra.png'),
-        require('../../../assets/bhagavad-gita/verse_1_1/dharmakshetra_kurukshetra.png'),
-        require('../../../assets/bhagavad-gita/verse_1_1/weeds_analogy.png'),
-      ],
     },
     {
       id: '1.2',
@@ -85,9 +80,7 @@ export const VERSES: Record<number, Verse[]> = {
       transliteration: 'sañjaya uvāca\ndṛṣṭvā tu pāṇḍavānīkaṃ vyūḍhaṃ duryodhanastadā।\nācāryamupasaṅgamya rājā vacanamabravīt॥',
       meaning: 'సంజయుడు చెప్పెను: "రాజైన దుర్యోధనుడు అప్పుడు వ్యూహరచన చేయబడిన పాండవ సైన్యాన్ని చూసి, ద్రోణాచార్యుని దగ్గరకు వెళ్లి ఈ మాటలు చెప్పెను."',
       explanation: 'దుర్యోధనుడు పాండవ సైన్యాన్ని చూసి భయపడి తన గురువు దగ్గరకు వెళ్లాడు. ఇది అతని అభద్రతాభావాన్ని సూచిస్తుంది.',
-      images: [
-        'https://i.ytimg.com/vi/bYIu8E6Y7pU/maxresdefault.jpg',
-      ],
+    
     },
     {
       id: '1.3',
@@ -97,9 +90,7 @@ export const VERSES: Record<number, Verse[]> = {
       transliteration: 'paśyaitāṃ pāṇḍuputrāṇāmācārya mahatīṃ camūm।\nvyūḍhāṃ drupadaputrēṇa tava śiṣyēṇa dhīmatā॥',
       meaning: '"ఆచార్యా! బుద్ధిమంతుడైన మీ శిష్యుడు ద్రుపద పుత్రునిచే (ధృష్టద్యుమ్నుడు) వ్యూహరచన చేయబడిన ఈ గొప్ప పాండవ సైన్యాన్ని చూడండి."',
       explanation: 'దుర్యోధనుడు ద్రోణాచార్యునికి పాండవ సైన్యం యొక్క బలాన్ని చూపిస్తూ, అతని శిష్యుడే ఆ సైన్యాన్ని నడుపుతున్నాడని గుర్తుచేస్తున్నాడు.',
-      images: [
-        'https://www.iskconbangalore.org/blog/wp-content/uploads/2016/12/01-1.jpg',
-      ],
+      
     },
   ],
   2: [
@@ -111,9 +102,7 @@ export const VERSES: Record<number, Verse[]> = {
       transliteration: 'sañjaya uvāca\ntaṃ tathā kṛpayāviṣṭamaśrupūrṇākulēkṣaṇam।\nviṣīdantamidaṃ vākyamuvāca madhusūdanaḥ॥',
       meaning: 'సంజయుడు చెప్పెను: "అలా కృపతో నిండినవాడై, కన్నీళ్లతో నిండిన కళ్లు కలవాడై, దుఃఖిస్తున్న అర్జునునితో మధుసూదనుడు (కృష్ణుడు) ఈ మాటలు చెప్పెను."',
       explanation: 'అర్జునుని విషాద స్థితిని ఇక్కడ వివరించబడింది. కృష్ణుడు అతనికి జ్ఞానబోధ చేయడానికి సిద్ధమౌతున్నాడు.',
-      images: [
-        'https://bhagavadgita.io/static/images/verse/02/01.jpg',
-      ],
+      
     },
     {
       id: '2.2',
@@ -123,9 +112,7 @@ export const VERSES: Record<number, Verse[]> = {
       transliteration: 'śrībhagavānuvāca\nkutastvā kaśmalamidaṃ viṣamē samupasthitam।\nanāryajuṣṭamasvargyamakīrtikaramarjuna॥',
       meaning: 'శ్రీభగవానుడు పలికెను: "అర్జునా! ఈ క్లిష్ట సమయంలో నీకు ఈ మోహం ఎక్కడి నుండి వచ్చింది? ఇది ఆర్య (శ్రేష్ఠులకు) తగినది కాదు, స్వర్గాన్ని ఇచ్చేది కాదు మరియు అపకీర్తిని కలిగించేది."',
       explanation: 'కృష్ణుడు అర్జునుని హెచ్చరిస్తూ, అతని బలహీనతను తప్పుబడుతున్నాడు.',
-      images: [
-        'https://bhagavadgita.io/static/images/verse/02/02.jpg',
-      ],
+      
     },
     {
       id: '2.3',
@@ -135,9 +122,7 @@ export const VERSES: Record<number, Verse[]> = {
       transliteration: 'klaibyaṃ mā sma gamaḥ pārtha naitattvayyupapadyatē।\nkṣudraṃ hṛdayadaurbalyaṃ tyaktvōttiṣṭha parantapa॥',
       meaning: '"పార్థా! పిరికితనానికి లోనుకాకు. ఇది నీకు తగదు. ఓ శత్రుసంహారకుడా! తుచ్ఛమైన ఈ హృదయ బలహీనతను వీడి యుద్ధానికి సిద్ధం కావాలి."',
       explanation: 'కృష్ణుడు అర్జునుని ఉత్తేజపరుస్తూ, అతని కర్తవ్యాన్ని గుర్తుచేస్తున్నాడు.',
-      images: [
-        'https://bhagavadgita.io/static/images/verse/02/03.jpg',
-      ],
+     
     },
   ],
 };
