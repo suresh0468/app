@@ -6,8 +6,6 @@ import {
   TouchableOpacity,
   Modal,
   PanResponder,
-  type GestureResponderEvent,
-  type LayoutChangeEvent,
 } from 'react-native';
 import { scale, verticalScale, moderateScale } from '@src/utils/scalingUI';
 import { SPEED_PRESETS, MIN_RATE, MAX_RATE } from '@src/hooks/useTts';
@@ -27,36 +25,46 @@ const CustomSlider = ({
   max,
   onValueChange,
 }: CustomSliderProps) => {
+  const trackRef = useRef<View>(null);
+  const trackXRef = useRef(0);
   const trackWidthRef = useRef(0);
 
-  const clampedRate = useCallback(
-    (px: number) => {
+  // Keep callback in a ref so the PanResponder closure is never stale.
+  const onChangeRef = useRef(onValueChange);
+  onChangeRef.current = onValueChange;
+
+  const rateFromPageX = useCallback(
+    (pageX: number) => {
+      const px = pageX - trackXRef.current;
       const ratio = Math.max(0, Math.min(1, px / (trackWidthRef.current || 1)));
-      const raw = min + ratio * (max - min);
-      return Math.round(raw * 100) / 100;
+      return Math.round((min + ratio * (max - min)) * 100) / 100;
     },
     [min, max],
   );
-
-  const posFromEvent = (e: GestureResponderEvent) => e.nativeEvent.locationX;
 
   const panResponder = useRef(
     PanResponder.create({
       onStartShouldSetPanResponder: () => true,
       onMoveShouldSetPanResponder: () => true,
-      onPanResponderGrant: e => onValueChange(clampedRate(posFromEvent(e))),
-      onPanResponderMove: e => onValueChange(clampedRate(posFromEvent(e))),
+      onPanResponderGrant: e =>
+        onChangeRef.current(rateFromPageX(e.nativeEvent.pageX)),
+      onPanResponderMove: e =>
+        onChangeRef.current(rateFromPageX(e.nativeEvent.pageX)),
     }),
   ).current;
 
   const fraction = (value - min) / (max - min);
 
-  const onTrackLayout = (e: LayoutChangeEvent) => {
-    trackWidthRef.current = e.nativeEvent.layout.width;
+  const onTrackLayout = () => {
+    trackRef.current?.measure((_x, _y, width, _h, pageX) => {
+      trackXRef.current = pageX;
+      trackWidthRef.current = width;
+    });
   };
 
   return (
     <View
+      ref={trackRef}
       style={styles.sliderContainer}
       onLayout={onTrackLayout}
       {...panResponder.panHandlers}
@@ -91,6 +99,7 @@ const SpeedControlModal = ({
 }: SpeedControlModalProps) => (
   <Modal
     visible={visible}
+    statusBarTranslucent={true}
     transparent
     animationType="slide"
     onRequestClose={onClose}

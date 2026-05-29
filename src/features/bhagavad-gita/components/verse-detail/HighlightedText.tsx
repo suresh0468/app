@@ -42,7 +42,7 @@ const HighlightedText = ({
     <Text style={style}>
       {before}
       <Text style={[style, styles.highlight, highlightStyle]}>{word}</Text>
-      {after}
+      <Text style={[style, styles.unread]}>{after}</Text>
     </Text>
   );
 };
@@ -52,8 +52,10 @@ const styles = StyleSheet.create({
   highlight: {
     backgroundColor: '#FFE082', // warm amber highlight
     color: '#3A2A00', // dark brown text for contrast on amber
-    fontWeight: 'bold',
     borderRadius: 3,
+  },
+  unread: {
+    color: '#3A2A004D',
   },
 });
 
