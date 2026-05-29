@@ -1,10 +1,5 @@
 import React from 'react';
-import {
-  View,
-  Text,
-  StyleSheet,
-  TouchableOpacity,
-} from 'react-native';
+import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
 import { Verse } from '../types';
 import { scale, verticalScale, moderateScale } from '@src/utils/scalingUI';
 
@@ -31,18 +26,18 @@ const VerseCard: React.FC<VerseCardProps> = ({ verse, onPress }) => {
 
 const styles = StyleSheet.create({
   card: {
-    backgroundColor: '#FFFFFF',
+    backgroundColor: '#D8D2C2', // Soft Beige
     borderRadius: moderateScale(8),
     padding: moderateScale(16),
     marginHorizontal: scale(16),
     marginBottom: verticalScale(16),
-    shadowColor: '#000',
+    shadowColor: '#4A4A4A', // Charcoal
     shadowOffset: { width: 0, height: verticalScale(1) },
     shadowOpacity: 0.1,
     shadowRadius: moderateScale(2),
     elevation: 2,
     borderWidth: 1,
-    borderColor: '#F0EAD6',
+    borderColor: '#94A1C2', // Slate Blue
   },
   header: {
     marginBottom: verticalScale(12),
@@ -50,7 +45,7 @@ const styles = StyleSheet.create({
   verseLabel: {
     fontSize: moderateScale(10),
     fontWeight: 'bold',
-    color: '#E67E22',
+    color: '#B8860B', // Warm Ochre
     letterSpacing: 0.5,
   },
   content: {
@@ -61,7 +56,7 @@ const styles = StyleSheet.create({
   verseText: {
     fontSize: moderateScale(18),
     fontWeight: '500',
-    color: '#333333',
+    color: '#4A4A4A', // Charcoal
     textAlign: 'center',
     lineHeight: verticalScale(28),
   },
@@ -71,7 +66,7 @@ const styles = StyleSheet.create({
   },
   arrow: {
     fontSize: moderateScale(20),
-    color: '#666666',
+    color: '#4A4A4A', // Charcoal
   },
 });
 

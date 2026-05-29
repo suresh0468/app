@@ -69,7 +69,7 @@ const ChapterVersesScreen = () => {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#FAF9F6',
+    backgroundColor: '#E8E5DF', // Soft Greige
   },
   statusBar: {
     backgroundColor: 'transparent',
@@ -78,9 +78,9 @@ const styles = StyleSheet.create({
     height: verticalScale(56),
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#FFFFFF',
+    backgroundColor: '#D8D2C2', // Soft Beige
     borderBottomWidth: 1,
-    borderBottomColor: '#F0F0F0',
+    borderBottomColor: '#94A1C2', // Slate Blue
     paddingHorizontal: scale(16),
   },
   backButton: {
@@ -88,13 +88,13 @@ const styles = StyleSheet.create({
   },
   backArrow: {
     fontSize: moderateScale(24),
-    color: '#E67E22',
+    color: '#B8860B', // Warm Ochre
   },
   headerTitle: {
     flex: 1,
     fontSize: moderateScale(18),
     fontWeight: 'bold',
-    color: '#E67E22',
+    color: '#B8860B', // Warm Ochre
     textAlign: 'center',
   },
   placeholder: {

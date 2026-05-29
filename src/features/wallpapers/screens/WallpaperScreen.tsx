@@ -113,9 +113,11 @@ const WallpaperScreen = () => {
 
   const filteredWallpapers = useMemo(() => {
     return WALLPAPERS.filter(item => {
-      const matchesCategory = selectedCategory === 'All' || item.category === selectedCategory;
-      const matchesSearch = item.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
-                            item.tagline.toLowerCase().includes(searchQuery.toLowerCase());
+      const matchesCategory =
+        selectedCategory === 'All' || item.category === selectedCategory;
+      const matchesSearch =
+        item.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
+        item.tagline.toLowerCase().includes(searchQuery.toLowerCase());
       return matchesCategory && matchesSearch;
     });
   }, [selectedCategory, searchQuery]);
@@ -129,7 +131,9 @@ const WallpaperScreen = () => {
       <Image source={item.source} style={styles.image} resizeMode="cover" />
       <View style={styles.cardOverlay}>
         <Text style={styles.cardTitle}>{item.title}</Text>
-        <Text style={styles.cardTagline} numberOfLines={1}>{item.tagline}</Text>
+        <Text style={styles.cardTagline} numberOfLines={1}>
+          {item.tagline}
+        </Text>
       </View>
       <View style={styles.categoryBadge}>
         <Text style={styles.categoryBadgeText}>{item.category}</Text>
@@ -140,16 +144,23 @@ const WallpaperScreen = () => {
   return (
     <View style={styles.container}>
       <StatusBarCover style={styles.statusBar} />
-      
+
       {/* Header section with rich spiritual typography */}
       <View style={styles.header}>
         <Text style={styles.headerTitle}>Divine Wallpapers</Text>
-        <Text style={styles.headerSubtitle}>Pure HD wallpapers of Gods & Goddesses</Text>
+        <Text style={styles.headerSubtitle}>
+          Pure HD wallpapers of Gods & Goddesses
+        </Text>
       </View>
 
       {/* Modern Search bar */}
       <View style={styles.searchContainer}>
-        <Icon name="search" size={moderateScale(18)} color="#8E8E93" style={styles.searchIcon} />
+        <Icon
+          name="search"
+          size={moderateScale(18)}
+          color="#8E8E93"
+          style={styles.searchIcon}
+        />
         <TextInput
           style={styles.searchInput}
           placeholder="Search deities..."
@@ -160,7 +171,11 @@ const WallpaperScreen = () => {
         />
         {searchQuery !== '' && (
           <TouchableOpacity onPress={() => setSearchQuery('')}>
-            <Icon name="close-circle" size={moderateScale(18)} color="#8E8E93" />
+            <Icon
+              name="close-circle"
+              size={moderateScale(18)}
+              color="#8E8E93"
+            />
           </TouchableOpacity>
         )}
       </View>
@@ -212,10 +227,10 @@ const WallpaperScreen = () => {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#0F0F17', // Deep spiritual dark theme
+    backgroundColor: '#E8E5DF', // Soft Greige/Sand
   },
   statusBar: {
-    backgroundColor: '#0F0F17',
+    backgroundColor: '#E8E5DF',
   },
   header: {
     paddingHorizontal: moderateScale(16),
@@ -225,18 +240,18 @@ const styles = StyleSheet.create({
   headerTitle: {
     fontSize: moderateScale(26),
     fontWeight: '800',
-    color: '#FFD700', // Beautiful Gold title
+    color: '#B8860B', // Warm Ochre
     letterSpacing: 0.5,
   },
   headerSubtitle: {
     fontSize: moderateScale(13),
-    color: '#A0A0B0',
+    color: '#4A4A4A', // Charcoal
     marginTop: verticalScale(2),
   },
   searchContainer: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#1E1E2C',
+    backgroundColor: '#D8D2C2', // Soft Beige
     marginHorizontal: moderateScale(16),
     marginVertical: verticalScale(8),
     paddingHorizontal: moderateScale(12),
@@ -248,7 +263,7 @@ const styles = StyleSheet.create({
   },
   searchInput: {
     flex: 1,
-    color: '#FFFFFF',
+    color: '#4A4A4A', // Charcoal
     fontSize: moderateScale(14),
     padding: 0,
   },
@@ -261,19 +276,19 @@ const styles = StyleSheet.create({
     paddingHorizontal: moderateScale(18),
     paddingVertical: verticalScale(6),
     borderRadius: moderateScale(20),
-    backgroundColor: '#1E1E2C',
+    backgroundColor: '#D8D2C2', // Soft Beige
     marginRight: moderateScale(10),
     borderWidth: 1,
-    borderColor: '#2E2E3E',
+    borderColor: '#94A1C2', // Slate Blue
   },
   categoryButtonActive: {
-    backgroundColor: '#FF9933', // Saffron / Orange color for spiritual theme
-    borderColor: '#FF9933',
+    backgroundColor: '#B8860B', // Warm Ochre
+    borderColor: '#B8860B',
   },
   categoryText: {
     fontSize: moderateScale(13),
     fontWeight: '600',
-    color: '#A0A0B0',
+    color: '#4A4A4A', // Charcoal
   },
   categoryTextActive: {
     color: '#FFFFFF',
@@ -291,11 +306,11 @@ const styles = StyleSheet.create({
     height: verticalScale(240), // Taller card for portrait mobile screen fit
     borderRadius: moderateScale(16),
     overflow: 'hidden',
-    backgroundColor: '#1E1E2C',
+    backgroundColor: '#D8D2C2', // Soft Beige
     elevation: 6,
-    shadowColor: '#000',
+    shadowColor: '#4A4A4A',
     shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.4,
+    shadowOpacity: 0.2,
     shadowRadius: 10,
   },
   image: {
@@ -313,12 +328,12 @@ const styles = StyleSheet.create({
     borderTopRightRadius: moderateScale(8),
   },
   cardTitle: {
-    color: '#FFD700', // Golden text
+    color: '#DAA520', // Goldenrod
     fontSize: moderateScale(15),
     fontWeight: '700',
   },
   cardTagline: {
-    color: '#E0E0FF',
+    color: '#E8E5DF', // Soft Greige
     fontSize: moderateScale(11),
     fontWeight: '500',
     marginTop: verticalScale(2),
@@ -333,7 +348,7 @@ const styles = StyleSheet.create({
     borderRadius: moderateScale(8),
   },
   categoryBadgeText: {
-    color: '#FF9933',
+    color: '#DAA520', // Goldenrod
     fontSize: moderateScale(10),
     fontWeight: '700',
     textTransform: 'uppercase',
@@ -345,7 +360,7 @@ const styles = StyleSheet.create({
     paddingTop: verticalScale(80),
   },
   emptyText: {
-    color: '#8E8E93',
+    color: '#4A4A4A', // Charcoal
     fontSize: moderateScale(15),
     fontWeight: '600',
     marginTop: verticalScale(12),
