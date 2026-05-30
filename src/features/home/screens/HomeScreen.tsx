@@ -5,7 +5,6 @@ import {
   StyleSheet,
   TouchableOpacity,
   ScrollView,
-  Image,
 } from 'react-native';
 import StatusBarCover from '@src/components/layout/StatusBarCover';
 import { moderateScale, scale, verticalScale } from '@src/utils/scalingUI';
@@ -19,7 +18,6 @@ const HomeScreen = () => {
       id: 'geet',
       title: 'Bhagavad Gita',
       subtitle: 'The Song of God',
-      image: require('@src/assets/chapter_1.png'), // Using existing asset for now
       route: 'BhagavadGita',
     },
     {
@@ -52,9 +50,6 @@ const HomeScreen = () => {
                 <Text style={styles.cardTitle}>{item.title}</Text>
                 <Text style={styles.cardSubtitle}>{item.subtitle}</Text>
               </View>
-              {item.image && (
-                <Image source={item.image} style={styles.cardImage} />
-              )}
             </View>
           </TouchableOpacity>
         ))}
@@ -66,33 +61,33 @@ const HomeScreen = () => {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#FAF9F6',
+    backgroundColor: '#E8E5DF', // Soft Greige
   },
   statusBar: {
-    backgroundColor: '#FFFFFF',
+    backgroundColor: '#D8D2C2', // Soft Beige
   },
   topBar: {
     height: verticalScale(56),
     justifyContent: 'center',
     alignItems: 'center',
-    backgroundColor: '#FFFFFF',
+    backgroundColor: '#D8D2C2', // Soft Beige
     borderBottomWidth: 1,
-    borderBottomColor: '#F0F0F0',
+    borderBottomColor: '#94A1C2', // Slate Blue
   },
   topBarTitle: {
     fontSize: moderateScale(20),
     fontWeight: 'bold',
-    color: '#E67E22',
+    color: '#B8860B', // Warm Ochre
   },
   scrollContent: {
     padding: moderateScale(16),
   },
   card: {
-    backgroundColor: '#FFFFFF',
+    backgroundColor: '#D8D2C2', // Soft Beige
     borderRadius: moderateScale(12),
     marginBottom: verticalScale(16),
     padding: moderateScale(16),
-    shadowColor: '#000',
+    shadowColor: '#4A4A4A', // Charcoal
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.1,
     shadowRadius: 4,
@@ -112,11 +107,11 @@ const styles = StyleSheet.create({
   cardTitle: {
     fontSize: moderateScale(18),
     fontWeight: 'bold',
-    color: '#333',
+    color: '#4A4A4A', // Charcoal
   },
   cardSubtitle: {
     fontSize: moderateScale(14),
-    color: '#E67E22',
+    color: '#B8860B', // Warm Ochre
     marginTop: verticalScale(4),
   },
   cardImage: {

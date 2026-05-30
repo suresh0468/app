@@ -1,18 +1,12 @@
 import React from 'react';
-import {
-  View,
-  Text,
-  StyleSheet,
-  FlatList,
-  ImageBackground,
-} from 'react-native';
+import { View, Text, StyleSheet, FlatList } from 'react-native';
 import { CHAPTERS } from '../data/chapters';
 import ChapterCard from '../components/ChapterCard';
 import { verticalScale, moderateScale } from '@src/utils/scalingUI';
 import StatusBarCover from '@src/components/layout/StatusBarCover';
 import NavBarCover from '@src/components/layout/NavBarCover';
 
-const GhagavadGeethaScreen = () => {
+const BhagavadGeethaScreen = () => {
   return (
     <>
       <View style={styles.container}>
@@ -37,23 +31,23 @@ const GhagavadGeethaScreen = () => {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#FAF9F6',
+    backgroundColor: '#E8E5DF', // Soft Greige
   },
   statusBar: {
-    backgroundColor: '#FFFFFF',
+    backgroundColor: '#D8D2C2', // Soft Beige
   },
   topBar: {
     height: verticalScale(56),
     justifyContent: 'center',
     alignItems: 'center',
-    backgroundColor: '#FFFFFF',
+    backgroundColor: '#D8D2C2', // Soft Beige
     borderBottomWidth: 1,
-    borderBottomColor: '#F0F0F0',
+    borderBottomColor: '#94A1C2', // Slate Blue
   },
   topBarTitle: {
     fontSize: moderateScale(20),
     fontWeight: 'bold',
-    color: '#E67E22',
+    color: '#B8860B', // Warm Ochre
   },
   headerContainer: {
     padding: moderateScale(16),
@@ -63,4 +57,4 @@ const styles = StyleSheet.create({
   },
 });
 
-export default GhagavadGeethaScreen;
+export default BhagavadGeethaScreen;

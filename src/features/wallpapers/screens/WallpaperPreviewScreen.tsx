@@ -15,8 +15,14 @@ import {
   type PanResponderGestureState,
   type ImageSourcePropType,
 } from 'react-native';
-import { useRoute, useNavigation, type RouteProp } from '@react-navigation/native';
-import WallpaperModule, { type WallpaperTarget } from '@src/native/WallpaperModule';
+import {
+  useRoute,
+  useNavigation,
+  type RouteProp,
+} from '@react-navigation/native';
+import WallpaperModule, {
+  type WallpaperTarget,
+} from '@src/native/WallpaperModule';
 import { moderateScale } from '@src/utils/scalingUI';
 import Icon from 'react-native-vector-icons/Ionicons';
 
@@ -130,7 +136,7 @@ const WallpaperPreviewScreen = () => {
         onStartShouldSetPanResponder: () => true,
         onMoveShouldSetPanResponder: () => true,
 
-        onPanResponderGrant: (evt) => {
+        onPanResponderGrant: evt => {
           const touches = evt.nativeEvent.touches;
           if (touches.length === 2) {
             isPinching.current = true;
@@ -149,7 +155,11 @@ const WallpaperPreviewScreen = () => {
             const dist = getDistance(touches);
             if (lastDistance.current > 0) {
               const ratio = dist / lastDistance.current;
-              const newScale = clamp(scaleRef.current * ratio, MIN_SCALE, MAX_SCALE);
+              const newScale = clamp(
+                scaleRef.current * ratio,
+                MIN_SCALE,
+                MAX_SCALE,
+              );
               scaleRef.current = newScale;
               scale.setValue(newScale);
 
@@ -175,7 +185,10 @@ const WallpaperPreviewScreen = () => {
           }
         },
 
-        onPanResponderRelease: (_evt, gestureState: PanResponderGestureState) => {
+        onPanResponderRelease: (
+          _evt,
+          gestureState: PanResponderGestureState,
+        ) => {
           if (isPinching.current) {
             isPinching.current = false;
             lastDistance.current = 0;
@@ -193,8 +206,14 @@ const WallpaperPreviewScreen = () => {
               translateYRef.current = clamped.y;
               Animated.parallel([
                 Animated.spring(scale, { toValue: 1, useNativeDriver: true }),
-                Animated.spring(translateX, { toValue: clamped.x, useNativeDriver: true }),
-                Animated.spring(translateY, { toValue: clamped.y, useNativeDriver: true }),
+                Animated.spring(translateX, {
+                  toValue: clamped.x,
+                  useNativeDriver: true,
+                }),
+                Animated.spring(translateY, {
+                  toValue: clamped.y,
+                  useNativeDriver: true,
+                }),
               ]).start();
             }
           } else {
@@ -262,7 +281,11 @@ const WallpaperPreviewScreen = () => {
         setIsSetting(true);
         const uri = Image.resolveAssetSource(source).uri;
         const cropRect = computeCropRect();
-        const success = await WallpaperModule.setWallpaper(uri, target, cropRect);
+        const success = await WallpaperModule.setWallpaper(
+          uri,
+          target,
+          cropRect,
+        );
         if (success) {
           Alert.alert('Success', `Wallpaper set on ${target} screen!`, [
             { text: 'OK', onPress: () => navigation.goBack() },
@@ -301,18 +324,18 @@ const WallpaperPreviewScreen = () => {
   // ─── Render ──────────────────────────────────────────────────────────────
   return (
     <View style={styles.container}>
-      <StatusBar translucent backgroundColor="transparent" barStyle="light-content" />
+      <StatusBar
+        translucent
+        backgroundColor="transparent"
+        barStyle="light-content"
+      />
 
       {/* Image with gesture transforms */}
       <Animated.View
         style={[
           styles.imageContainer,
           {
-            transform: [
-              { translateX },
-              { translateY },
-              { scale },
-            ],
+            transform: [{ translateX }, { translateY }, { scale }],
           },
         ]}
         {...panResponder.panHandlers}
@@ -390,7 +413,7 @@ const WallpaperPreviewScreen = () => {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#000000',
+    backgroundColor: '#4A4A4A', // Charcoal
   },
   imageContainer: {
     position: 'absolute',
@@ -458,11 +481,11 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: '#E67E22',
+    backgroundColor: '#B8860B', // Warm Ochre
     paddingVertical: moderateScale(14),
     borderRadius: moderateScale(14),
     elevation: 4,
-    shadowColor: '#E67E22',
+    shadowColor: '#B8860B',
     shadowOffset: { width: 0, height: 4 },
     shadowOpacity: 0.4,
     shadowRadius: 8,

@@ -53,14 +53,14 @@ const ChapterCard: React.FC<ChapterCardProps> = ({ chapter, onPress }) => {
 
 const styles = StyleSheet.create({
   card: {
-    backgroundColor: '#FFFFFF',
+    backgroundColor: '#D8D2C2', // Soft Beige
     borderRadius: moderateScale(12),
     padding: moderateScale(16),
     marginHorizontal: scale(16),
     marginBottom: verticalScale(16),
     flexDirection: 'row',
     alignItems: 'center',
-    shadowColor: '#000',
+    shadowColor: '#4A4A4A', // Charcoal
     shadowOffset: { width: 0, height: verticalScale(2) },
     shadowOpacity: 0.1,
     shadowRadius: moderateScale(4),
@@ -75,7 +75,7 @@ const styles = StyleSheet.create({
     width: scale(48),
     height: scale(48),
     borderRadius: scale(24),
-    backgroundColor: '#FFF1E6',
+    backgroundColor: '#E0AC9D', // Dusty Rose
     justifyContent: 'center',
     alignItems: 'center',
     marginRight: scale(16),
@@ -83,7 +83,7 @@ const styles = StyleSheet.create({
   numberText: {
     fontSize: moderateScale(18),
     fontWeight: 'bold',
-    color: '#8D5B4C',
+    color: '#4A4A4A', // Charcoal
   },
   contentContainer: {
     flex: 1,
@@ -91,18 +91,18 @@ const styles = StyleSheet.create({
   titleSanskrit: {
     fontSize: moderateScale(18),
     fontWeight: 'bold',
-    color: '#333333',
+    color: '#4A4A4A', // Charcoal
     marginBottom: verticalScale(2),
   },
   titleEnglish: {
     fontSize: moderateScale(14),
-    color: '#B57C4C',
+    color: '#B8860B', // Warm Ochre
     fontWeight: '600',
     marginBottom: verticalScale(4),
   },
   description: {
     fontSize: moderateScale(13),
-    color: '#666666',
+    color: '#4A4A4A', // Charcoal
     lineHeight: verticalScale(18),
   },
 });

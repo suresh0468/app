@@ -6,7 +6,6 @@ export const CHAPTERS: Chapter[] = [
     title: 'కురుక్షేత్ర రణరంగమున సైనిక పరిశీలనము',
     subTitle: "The Yoga of Arjuna's Despondency",
     description: "Arjuna surveys the battlefield, feels overwhelmed by the prospect of fighting his relatives, and experiences a crisis of conscience.",
-    image: require('../../../assets/chapter_1.png'),
   },
   {
     id: 2,

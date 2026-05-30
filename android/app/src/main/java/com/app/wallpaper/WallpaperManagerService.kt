@@ -108,8 +108,23 @@ class WallpaperManagerService(private val context: Context) {
             } else {
                 val uri = Uri.parse(uriString)
                 if (uri.scheme == null) {
-                    // Assume it's a local file path
-                    File(uriString).inputStream()
+                    // First try as an actual file path
+                    val file = File(uriString)
+                    if (file.exists()) {
+                        file.inputStream()
+                    } else {
+                        // In release builds, React Native bundles require()'d images
+                        // as Android drawable resources. The resolved URI is just the
+                        // resource name (e.g. "src_assets_wallpapers_ganesha").
+                        val resId = context.resources.getIdentifier(
+                            uriString, "drawable", context.packageName
+                        )
+                        if (resId != 0) {
+                            context.resources.openRawResource(resId)
+                        } else {
+                            null
+                        }
+                    }
                 } else {
                     context.contentResolver.openInputStream(uri)
                 }

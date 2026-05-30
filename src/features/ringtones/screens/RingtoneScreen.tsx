@@ -20,23 +20,23 @@ const RingtoneScreen = () => {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#FAF9F6',
+    backgroundColor: '#E8E5DF', // Soft Greige
   },
   statusBar: {
-    backgroundColor: '#FFFFFF',
+    backgroundColor: '#D8D2C2', // Soft Beige
   },
   topBar: {
     height: verticalScale(56),
     justifyContent: 'center',
     alignItems: 'center',
-    backgroundColor: '#FFFFFF',
+    backgroundColor: '#D8D2C2', // Soft Beige
     borderBottomWidth: 1,
-    borderBottomColor: '#F0F0F0',
+    borderBottomColor: '#94A1C2', // Slate Blue
   },
   topBarTitle: {
     fontSize: moderateScale(20),
     fontWeight: 'bold',
-    color: '#E67E22',
+    color: '#B8860B', // Warm Ochre
   },
   content: {
     flex: 1,
@@ -45,7 +45,7 @@ const styles = StyleSheet.create({
   },
   text: {
     fontSize: moderateScale(18),
-    color: '#666',
+    color: '#4A4A4A', // Charcoal
   },
 });
 
