@@ -5,6 +5,7 @@ export {
   Header,
   VerseDetailCard,
   MeaningSection,
+  TransliterationSection,
   PurportSection,
   EngineErrorBanner,
 } from './VerseDetailSections';

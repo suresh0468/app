@@ -42,7 +42,7 @@ const ChapterCard: React.FC<ChapterCardProps> = ({ chapter, onPress }) => {
       </View>
       <View style={styles.contentContainer}>
         <Text style={styles.titleSanskrit}>{chapter.title}</Text>
-        <Text style={styles.titleEnglish}>{chapter.subTitle}</Text>
+        <Text style={styles.titleEnglish}>{chapter.subtitle}</Text>
         <Text style={styles.description} numberOfLines={2}>
           {chapter.description}
         </Text>

@@ -109,6 +109,32 @@ export const MeaningSection = ({
   </View>
 );
 
+// ── Transliteration Section ──
+interface TransliterationSectionProps {
+  transliteration: string;
+  currentId: string | null;
+  highlightRange: HighlightRange | null;
+}
+
+export const TransliterationSection = ({
+  transliteration,
+  currentId,
+  highlightRange,
+}: TransliterationSectionProps) => (
+  <View style={styles.meaningSection}>
+    <Text style={styles.meaningText}>
+      <Text style={styles.meaningLabel}>Transliteration: </Text>
+    </Text>
+    <HighlightedText
+      id="transliteration"
+      text={transliteration}
+      currentId={currentId}
+      highlightRange={highlightRange}
+      style={styles.meaningText}
+    />
+  </View>
+);
+
 // ── Purport Section ──
 interface PurportSectionProps {
   explanation: string;

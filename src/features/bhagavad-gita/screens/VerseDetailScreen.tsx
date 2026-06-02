@@ -10,6 +10,7 @@ import {
   Header,
   VerseDetailCard,
   MeaningSection,
+  TransliterationSection,
   PurportSection,
   EngineErrorBanner,
   SpeedControlModal,
@@ -78,6 +79,14 @@ const VerseDetailScreen = () => {
           highlightRange={highlightRange}
           playerProps={playerProps}
         />
+
+        {!!verse.transliteration && (
+          <TransliterationSection
+            transliteration={verse.transliteration}
+            currentId={currentId}
+            highlightRange={highlightRange}
+          />
+        )}
 
         <MeaningSection
           meaning={verse.meaning}
