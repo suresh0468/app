@@ -1,10 +1,10 @@
 import React from 'react';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
-import HomeScreen from '../../features/home/screens/HomeScreen';
-import WallpaperScreen from '../../features/wallpapers/screens/WallpaperScreen';
-import RingtoneScreen from '../../features/ringtones/screens/RingtoneScreen';
-import { moderateScale } from '@src/utils/scalingUI';
+import { moderateScale } from '@src/shared/lib/ui-scaling';
 import Icon from 'react-native-vector-icons/Ionicons';
+import { HomeScreen } from '@src/screens/home';
+import { WallpaperScreen } from '@src/screens/wallpapers';
+import { RingtoneScreen } from '@src/screens/ringtones';
 
 const Tab = createBottomTabNavigator();
 

@@ -24,7 +24,8 @@ export const setupStore = (preloadedState?: Partial<RootState>) => {
   return store;
 };
 
-// Infer the `RootState` and `AppDispatch` types from the store itself
-export type AppStore = ReturnType<typeof setupStore>;
-export type RootState = ReturnType<typeof rootReducer>;
-export type AppDispatch = AppStore['dispatch'];
+declare global {
+  type AppStore = ReturnType<typeof setupStore>;
+  type RootState = ReturnType<typeof rootReducer>;
+  type AppDispatch = AppStore['dispatch'];
+}
