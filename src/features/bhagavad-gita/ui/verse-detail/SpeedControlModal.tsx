@@ -7,7 +7,11 @@ import {
   Modal,
   PanResponder,
 } from 'react-native';
-import { scale, verticalScale, moderateScale } from '@src/shared/lib/ui-scaling';
+import {
+  scale,
+  verticalScale,
+  moderateScale,
+} from '@src/shared/lib/ui-scaling';
 import { SPEED_PRESETS, MIN_RATE, MAX_RATE } from '../../model/useTts';
 import COLORS from './colors';
 
