@@ -4,7 +4,22 @@
 // ── UI Components ──
 export { default as ChapterCard } from './ui/ChapterCard';
 export { default as VerseCard } from './ui/VerseCard';
-export * from './ui/verse-detail';
+export {
+  TtsPlayerBar,
+  HighlightedText,
+  SpeedControlModal,
+  TeleprompterView,
+  TabSelector,
+  BottomControlBar,
+  Header,
+  VerseDetailCard,
+  MeaningSection,
+  TransliterationSection,
+  PurportSection,
+  EngineErrorBanner,
+  COLORS,
+} from './ui/verse-detail';
+export type { TabKey, PlayerProps } from './ui/verse-detail';
 
 // ── API & Model ──
 export { useListChaptersQuery } from './api/chaptersApi';

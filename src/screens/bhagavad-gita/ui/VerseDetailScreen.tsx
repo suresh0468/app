@@ -21,12 +21,10 @@ import {
 } from '@src/features/bhagavad-gita';
 import type { TabKey } from '@src/features/bhagavad-gita';
 
-type RootStackParamList = {
-  VerseDetail: { verse: Verse };
-};
+import { BhagavadGitaStackParamList } from '@src/app/navigation/BhagavadGeethaStack';
 
-type NavigationProp = NativeStackNavigationProp<RootStackParamList>;
-type VerseDetailRouteProp = RouteProp<RootStackParamList, 'VerseDetail'>;
+type NavigationProp = NativeStackNavigationProp<BhagavadGitaStackParamList>;
+type VerseDetailRouteProp = RouteProp<BhagavadGitaStackParamList, 'VerseDetail'>;
 
 /**
  * Maps each tab to the TTS id + text that should be spoken for it.

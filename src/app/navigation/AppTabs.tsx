@@ -6,7 +6,13 @@ import { HomeScreen } from '@src/screens/home';
 import { WallpaperScreen } from '@src/screens/wallpapers';
 import { RingtoneScreen } from '@src/screens/ringtones';
 
-const Tab = createBottomTabNavigator();
+export type AppTabsParamList = {
+  Home: undefined;
+  Wallpapers: undefined;
+  Ringtones: undefined;
+};
+
+const Tab = createBottomTabNavigator<AppTabsParamList>();
 
 const HomeIcon = ({ color, size }: { color: string; size: number }) => (
   <Icon name="home" color={color} size={size} />

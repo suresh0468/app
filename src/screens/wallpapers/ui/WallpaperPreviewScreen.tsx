@@ -13,30 +13,23 @@ import {
   PanResponder,
   type GestureResponderEvent,
   type PanResponderGestureState,
-  type ImageSourcePropType,
 } from 'react-native';
 import {
   useRoute,
   useNavigation,
   type RouteProp,
 } from '@react-navigation/native';
-import {
-  WallpaperModule,
-  type WallpaperTarget,
-} from '@src/shared/lib/native';
+import { WallpaperModule, type WallpaperTarget } from '@src/shared/lib/native';
 import { moderateScale } from '@src/shared/lib/ui-scaling';
 import Icon from 'react-native-vector-icons/Ionicons';
 
 // ─── Types ────────────────────────────────────────────────────────────────────
+import { MainStackParamList } from '@src/app/navigation/MainStackNavigator';
 
-type WallpaperPreviewParams = {
-  WallpaperPreview: {
-    title: string;
-    source: ImageSourcePropType;
-  };
-};
-
-type PreviewRouteProp = RouteProp<WallpaperPreviewParams, 'WallpaperPreview'>;
+type PreviewRouteProp = RouteProp<
+  MainStackParamList,
+  'WallpaperPreview'
+>;
 
 // ─── Constants ────────────────────────────────────────────────────────────────
 

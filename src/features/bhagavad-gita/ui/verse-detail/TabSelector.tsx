@@ -1,6 +1,10 @@
 import React from 'react';
 import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
-import { scale, verticalScale, moderateScale } from '@src/shared/lib/ui-scaling';
+import {
+  scale,
+  verticalScale,
+  moderateScale,
+} from '@src/shared/lib/ui-scaling';
 import COLORS from './colors';
 
 // ── Types ──

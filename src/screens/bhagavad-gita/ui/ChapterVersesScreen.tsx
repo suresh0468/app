@@ -9,18 +9,25 @@ import {
 } from 'react-native';
 import { useNavigation, useRoute, RouteProp } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
-import { Chapter, Verse, VerseCard, useListVersesByChapterQuery } from '@src/features/bhagavad-gita';
-import { verticalScale, moderateScale, scale } from '@src/shared/lib/ui-scaling';
+import {
+  VerseCard,
+  useListVersesByChapterQuery,
+} from '@src/features/bhagavad-gita';
+import {
+  verticalScale,
+  moderateScale,
+  scale,
+} from '@src/shared/lib/ui-scaling';
 import { StatusBarCover } from '@src/shared/ui/layout';
 
-type RootStackParamList = {
-  ChapterVerses: { chapter: Chapter };
-  VerseDetail: { verse: Verse };
-};
+import { BhagavadGitaStackParamList } from '@src/app/navigation/BhagavadGeethaStack';
 
-type NavigationProp = NativeStackNavigationProp<RootStackParamList>;
+type NavigationProp = NativeStackNavigationProp<BhagavadGitaStackParamList>;
 
-type ChapterVersesRouteProp = RouteProp<RootStackParamList, 'ChapterVerses'>;
+type ChapterVersesRouteProp = RouteProp<
+  BhagavadGitaStackParamList,
+  'ChapterVerses'
+>;
 
 const ChapterVersesScreen = () => {
   const navigation = useNavigation<NavigationProp>();

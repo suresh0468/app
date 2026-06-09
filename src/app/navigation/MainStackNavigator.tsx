@@ -1,10 +1,20 @@
 import React from 'react';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
+import { ImageSourcePropType } from 'react-native';
 import AppTabs from './AppTabs';
 import BhagavadGeethaStack from './BhagavadGeethaStack';
 import { WallpaperPreviewScreen } from '../../screens/wallpapers';
 
-const Stack = createNativeStackNavigator();
+export type MainStackParamList = {
+  AppTabs: undefined;
+  BhagavadGita: undefined;
+  WallpaperPreview: {
+    title: string;
+    source: ImageSourcePropType;
+  };
+};
+
+const Stack = createNativeStackNavigator<MainStackParamList>();
 
 const MainStackNavigator = () => {
   return (
