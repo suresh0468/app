@@ -1,20 +1,18 @@
 import React, { useRef, useCallback } from 'react';
-import {
-  View,
-  Text,
+import { View,
   StyleSheet,
   TouchableOpacity,
   Modal,
-  PanResponder,
-} from 'react-native';
+  PanResponder } from 'react-native';
 import {
   scale,
   verticalScale,
-  moderateScale,
-} from '@src/shared/lib/ui-scaling';
+  moderateScale} from '@src/shared/lib/ui-scaling';
 import { SPEED_PRESETS, MIN_RATE, MAX_RATE } from '../../model/useTts';
-import COLORS from './colors';
 
+import { TitleText, BodyText, LabelText } from '@src/shared/ui/typography';
+import { useTheme } from '@src/shared/lib/theme';
+import { AppTheme } from '@src/shared/ui/theme';
 // ── Custom Slider (PanResponder-based, no external packages) ──
 interface CustomSliderProps {
   value: number;
@@ -27,8 +25,9 @@ const CustomSlider = ({
   value,
   min,
   max,
-  onValueChange,
-}: CustomSliderProps) => {
+  onValueChange}: CustomSliderProps) => {
+  const { theme } = useTheme();
+  const styles = getStyles(theme);
   const trackRef = useRef<View>(null);
   const trackXRef = useRef(0);
   const trackWidthRef = useRef(0);
@@ -53,8 +52,7 @@ const CustomSlider = ({
       onPanResponderGrant: e =>
         onChangeRef.current(rateFromPageX(e.nativeEvent.pageX)),
       onPanResponderMove: e =>
-        onChangeRef.current(rateFromPageX(e.nativeEvent.pageX)),
-    }),
+        onChangeRef.current(rateFromPageX(e.nativeEvent.pageX))}),
   ).current;
 
   const fraction = (value - min) / (max - min);
@@ -99,8 +97,10 @@ const SpeedControlModal = ({
   onClose,
   onSetRate,
   onIncrement,
-  onDecrement,
-}: SpeedControlModalProps) => (
+  onDecrement}: SpeedControlModalProps) => {
+  const { theme } = useTheme();
+  const styles = getStyles(theme);
+  return (
   <Modal
     visible={visible}
     statusBarTranslucent={true}
@@ -117,7 +117,7 @@ const SpeedControlModal = ({
         {/* Drag handle */}
         <View style={styles.modalHandle} />
 
-        <Text style={styles.modalTitle}>Speech Speed</Text>
+        <TitleText size="md" colorVariant="primary" style={styles.modalTitle}>Speech Speed</TitleText>
 
         {/* Current speed badge + step buttons */}
         <View style={styles.speedRow}>
@@ -126,11 +126,11 @@ const SpeedControlModal = ({
             style={styles.speedStepBtn}
             activeOpacity={0.7}
           >
-            <Text style={styles.speedStepText}>−</Text>
+            <BodyText size="md" colorVariant="onSurface" style={styles.speedStepText}>−</BodyText>
           </TouchableOpacity>
 
           <View style={styles.speedValueBadge}>
-            <Text style={styles.speedValueText}>{rate.toFixed(2)}x</Text>
+            <BodyText size="md" colorVariant="onSurface" style={styles.speedValueText}>{rate.toFixed(2)}x</BodyText>
           </View>
 
           <TouchableOpacity
@@ -138,7 +138,7 @@ const SpeedControlModal = ({
             style={styles.speedStepBtn}
             activeOpacity={0.7}
           >
-            <Text style={styles.speedStepText}>+</Text>
+            <BodyText size="md" colorVariant="onSurface" style={styles.speedStepText}>+</BodyText>
           </TouchableOpacity>
         </View>
 
@@ -150,8 +150,8 @@ const SpeedControlModal = ({
           onValueChange={onSetRate}
         />
         <View style={styles.sliderLabels}>
-          <Text style={styles.sliderLabelText}>{MIN_RATE}</Text>
-          <Text style={styles.sliderLabelText}>{MAX_RATE}</Text>
+          <LabelText size="md" colorVariant="secondary" style={styles.sliderLabelText}>{MIN_RATE}</LabelText>
+          <LabelText size="md" colorVariant="secondary" style={styles.sliderLabelText}>{MAX_RATE}</LabelText>
         </View>
 
         {/* Preset buttons */}
@@ -165,14 +165,14 @@ const SpeedControlModal = ({
                 style={[styles.presetBtn, isActive && styles.presetBtnActive]}
                 activeOpacity={0.7}
               >
-                <Text
+                <BodyText size="md" colorVariant="onSurface"
                   style={[
                     styles.presetBtnText,
                     isActive && styles.presetBtnTextActive,
                   ]}
                 >
                   {preset.label} ({preset.value})
-                </Text>
+                </BodyText>
               </TouchableOpacity>
             );
           })}
@@ -180,146 +180,126 @@ const SpeedControlModal = ({
       </TouchableOpacity>
     </TouchableOpacity>
   </Modal>
-);
+  );
+};
 
 // ── Styles ──
-const styles = StyleSheet.create({
+const getStyles = (theme: AppTheme) => StyleSheet.create({
   // Modal
   modalOverlay: {
     flex: 1,
     backgroundColor: 'rgba(0,0,0,0.35)',
-    justifyContent: 'flex-end',
-  },
+    justifyContent: 'flex-end'},
   modalSheet: {
-    backgroundColor: COLORS.white,
+    backgroundColor: theme.colors.surfaceContainer.medium,
     borderTopLeftRadius: moderateScale(20),
     borderTopRightRadius: moderateScale(20),
     paddingHorizontal: scale(24),
     paddingTop: verticalScale(10),
     paddingBottom: verticalScale(30),
-    alignItems: 'center',
-  },
+    alignItems: 'center'},
   modalHandle: {
     width: scale(36),
     height: verticalScale(4),
     borderRadius: 2,
-    backgroundColor: COLORS.border,
-    marginBottom: verticalScale(16),
-  },
+    backgroundColor: theme.colors.outline,
+    marginBottom: verticalScale(16)},
   modalTitle: {
     fontSize: moderateScale(16),
     fontWeight: '700',
-    color: COLORS.textDark,
-    marginBottom: verticalScale(18),
-  },
+    color: theme.colors.onSurface,
+    marginBottom: verticalScale(18)},
 
   // Speed row (−  badge  +)
   speedRow: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: scale(16),
-    marginBottom: verticalScale(20),
-  },
+    marginBottom: verticalScale(20)},
   speedStepBtn: {
     width: moderateScale(36),
     height: moderateScale(36),
     borderRadius: moderateScale(18),
-    backgroundColor: COLORS.backgroundSecondary,
+    backgroundColor: theme.colors.surfaceContainer.medium,
     justifyContent: 'center',
-    alignItems: 'center',
-  },
+    alignItems: 'center'},
   speedStepText: {
     fontSize: moderateScale(18),
     fontWeight: '600',
-    color: COLORS.charcoal,
-  },
+    color: theme.colors.onSurface},
   speedValueBadge: {
-    backgroundColor: COLORS.olive,
+    backgroundColor: theme.colors.secondary,
     borderRadius: moderateScale(10),
     paddingHorizontal: scale(18),
     paddingVertical: verticalScale(6),
     minWidth: scale(75),
-    alignItems: 'center',
-  },
+    alignItems: 'center'},
   speedValueText: {
     fontSize: moderateScale(15),
     fontWeight: '700',
-    color: COLORS.white,
-  },
+    color: theme.colors.onSurface},
 
   // Custom slider
   sliderContainer: {
     width: '100%',
     height: moderateScale(36),
     justifyContent: 'center',
-    marginBottom: verticalScale(4),
-  },
+    marginBottom: verticalScale(4)},
   sliderTrack: {
     position: 'absolute',
     left: 0,
     right: 0,
     height: moderateScale(4),
     borderRadius: 2,
-    backgroundColor: COLORS.backgroundSecondary,
-  },
+    backgroundColor: theme.colors.surfaceContainer.medium},
   sliderFill: {
     position: 'absolute',
     left: 0,
     height: moderateScale(4),
     borderRadius: 2,
-    backgroundColor: COLORS.warmOchre,
-  },
+    backgroundColor: theme.colors.primary},
   sliderThumb: {
     position: 'absolute',
     width: moderateScale(22),
     height: moderateScale(22),
     borderRadius: moderateScale(11),
-    backgroundColor: COLORS.warmOchre,
+    backgroundColor: theme.colors.primary,
     marginLeft: -moderateScale(11), // center thumb on position
     shadowColor: '#000',
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.15,
     shadowRadius: 4,
-    elevation: 3,
-  },
+    elevation: 3},
   sliderLabels: {
     width: '100%',
     flexDirection: 'row',
     justifyContent: 'space-between',
-    marginBottom: verticalScale(18),
-  },
+    marginBottom: verticalScale(18)},
   sliderLabelText: {
     fontSize: moderateScale(11),
-    color: COLORS.textLight,
-  },
+    color: theme.colors.onSurfaceVariant},
 
   // Preset buttons
   presetRow: {
     flexDirection: 'row',
-    gap: scale(10),
-  },
+    gap: scale(10)},
   presetBtn: {
     flex: 1,
     paddingVertical: verticalScale(8),
     borderRadius: moderateScale(10),
-    backgroundColor: COLORS.backgroundPrimary,
+    backgroundColor: theme.colors.surface,
     borderWidth: 1,
-    borderColor: COLORS.border,
-    alignItems: 'center',
-  },
+    borderColor: theme.colors.outline,
+    alignItems: 'center'},
   presetBtnActive: {
-    backgroundColor: COLORS.warmOchre,
-    borderColor: COLORS.warmOchre,
-  },
+    backgroundColor: theme.colors.primary,
+    borderColor: theme.colors.primary},
   presetBtnText: {
     fontSize: moderateScale(12),
     fontWeight: '500',
-    color: COLORS.textMedium,
-  },
+    color: theme.colors.onSurfaceVariant},
   presetBtnTextActive: {
-    color: COLORS.white,
-    fontWeight: '600',
-  },
-});
+    color: theme.colors.onSurface,
+    fontWeight: '600'}});
 
 export default SpeedControlModal;

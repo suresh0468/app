@@ -3,11 +3,11 @@ import {
   View,
   StyleSheet,
   TouchableOpacity,
-  ActivityIndicator,
-} from 'react-native';
+  ActivityIndicator} from 'react-native';
 import { verticalScale, moderateScale } from '@src/shared/lib/ui-scaling';
+import { useTheme } from '@src/shared/lib/theme';
+import { AppTheme } from '@src/shared/ui/theme';
 import { TtsStatus, TtsEngineState } from '../../model/useTts';
-import COLORS from './colors';
 
 // ── Types ──
 export interface TtsPlayerBarProps {
@@ -32,8 +32,9 @@ const TtsPlayerBar = ({
   onPlay,
   onPause,
   onResume,
-  style,
-}: TtsPlayerBarProps) => {
+  style}: TtsPlayerBarProps) => {
+  const { theme } = useTheme();
+  const styles = getStyles(theme);
   const isActive = currentId === id;
   const isInitializing = engineState === 'initializing';
   const isEngineError = engineState === 'error';
@@ -69,7 +70,7 @@ const TtsPlayerBar = ({
       >
         {isInitializing ? (
           // ⏳ Loading spinner while engine initializes
-          <ActivityIndicator size="small" color={COLORS.white} />
+          <ActivityIndicator size="small" color={theme.colors.onSurface} />
         ) : showPauseIcon ? (
           // ⏸ Pause icon
           <View style={styles.pauseIconContainer}>
@@ -86,25 +87,22 @@ const TtsPlayerBar = ({
 };
 
 // ── Styles ──
-const styles = StyleSheet.create({
+const getStyles = (theme: AppTheme) => StyleSheet.create({
   playerBarContainer: {
     flexDirection: 'row',
     justifyContent: 'center',
     alignItems: 'center',
     paddingVertical: verticalScale(12),
-    backgroundColor: '#FAF8F5',
-  },
+    backgroundColor: theme.colors.surfaceContainer.medium},
   playBtn: {
     width: moderateScale(36),
     height: moderateScale(36),
     borderRadius: moderateScale(18),
-    backgroundColor: COLORS.olive,
+    backgroundColor: theme.colors.secondary,
     justifyContent: 'center',
-    alignItems: 'center',
-  },
+    alignItems: 'center'},
   playBtnDisabled: {
-    opacity: 0.4,
-  },
+    opacity: 0.4},
   playIcon: {
     width: 0,
     height: 0,
@@ -114,7 +112,7 @@ const styles = StyleSheet.create({
     borderRightWidth: 0,
     borderBottomWidth: moderateScale(8),
     borderTopWidth: moderateScale(8),
-    borderLeftColor: COLORS.white,
+    borderLeftColor: theme.colors.surfaceContainer.medium,
     borderRightColor: 'transparent',
     borderBottomColor: 'transparent',
     borderTopColor: 'transparent',
@@ -124,14 +122,11 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'space-between',
     width: moderateScale(12),
-    height: moderateScale(14),
-  },
+    height: moderateScale(14)},
   pauseBar: {
     width: moderateScale(4),
     height: '100%',
-    backgroundColor: COLORS.white,
-    borderRadius: 1,
-  },
-});
+    backgroundColor: theme.colors.surfaceContainer.medium,
+    borderRadius: 1}});
 
 export default TtsPlayerBar;

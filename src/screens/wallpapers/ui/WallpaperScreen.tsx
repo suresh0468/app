@@ -1,19 +1,19 @@
+import { useTheme } from '@src/shared/lib/theme';
+import { AppTheme } from '@src/shared/ui/theme';
 import React, { useState, useMemo } from 'react';
-import {
-  View,
-  Text,
+import { View,
   StyleSheet,
   Image,
   FlatList,
   Dimensions,
   TouchableOpacity,
-  TextInput,
-} from 'react-native';
+  TextInput } from 'react-native';
 import { StatusBarCover } from '@src/shared/ui/layout';
 import { moderateScale, verticalScale } from '@src/shared/lib/ui-scaling';
 import { useNavigation } from '@react-navigation/native';
 import Icon from 'react-native-vector-icons/Ionicons';
 
+import { TitleText, BodyText, LabelText } from '@src/shared/ui/typography';
 const { width } = Dimensions.get('window');
 const COLUMN_WIDTH = (width - moderateScale(48)) / 2;
 
@@ -25,81 +25,73 @@ const WALLPAPERS = [
     title: 'Lord Ganesha',
     category: 'Gods',
     source: require('@src/assets/wallpapers/ganesha.png'),
-    tagline: 'Remover of Obstacles',
-  },
+    tagline: 'Remover of Obstacles'},
   {
     id: '2',
     title: 'Lord Shiva',
     category: 'Gods',
     source: require('@src/assets/wallpapers/shiva.png'),
-    tagline: 'The Cosmic Destroyer',
-  },
+    tagline: 'The Cosmic Destroyer'},
   {
     id: '3',
     title: 'Lord Krishna',
     category: 'Gods',
     source: require('@src/assets/wallpapers/krishna.png'),
-    tagline: 'Divine Love & Wisdom',
-  },
+    tagline: 'Divine Love & Wisdom'},
   {
     id: '4',
     title: 'Lord Hanuman',
     category: 'Gods',
     source: require('@src/assets/wallpapers/hanuman.png'),
-    tagline: 'Devotion & Strength',
-  },
+    tagline: 'Devotion & Strength'},
   {
     id: '5',
     title: 'Goddess Durga',
     category: 'Goddesses',
     source: require('@src/assets/wallpapers/durga.png'),
-    tagline: 'Fierce Protective Mother',
-  },
+    tagline: 'Fierce Protective Mother'},
   {
     id: '6',
     title: 'Goddess Lakshmi',
     category: 'Goddesses',
     source: require('@src/assets/wallpapers/lakshmi.png'),
-    tagline: 'Wealth & Prosperity',
-  },
+    tagline: 'Wealth & Prosperity'},
   {
     id: '7',
     title: 'Goddess Saraswati',
     category: 'Goddesses',
     source: require('@src/assets/wallpapers/saraswati.png'),
-    tagline: 'Knowledge & Arts',
-  },
+    tagline: 'Knowledge & Arts'},
   {
     id: '8',
     title: 'Lord Rama',
     category: 'Gods',
     source: require('@src/assets/wallpapers/rama.png'),
-    tagline: 'Maryada Purushottam',
-  },
+    tagline: 'Maryada Purushottam'},
   {
     id: '9',
     title: 'Lord Vishnu',
     category: 'Gods',
     source: require('@src/assets/wallpapers/vishnu.png'),
-    tagline: 'Preserver of the Universe',
-  },
+    tagline: 'Preserver of the Universe'},
   {
     id: '10',
     title: 'Lord Kartikeya',
     category: 'Gods',
     source: require('@src/assets/wallpapers/kartikeya.png'),
-    tagline: 'The Divine Warrior',
-  },
+    tagline: 'The Divine Warrior'},
   {
     id: '11',
     title: 'Lord Venkateswara',
     category: 'Gods',
     source: require('@src/assets/wallpapers/venkateswara.png'),
-    tagline: 'Lord of Tirumala',
-  },
+    tagline: 'Lord of Tirumala'},
 ];
 
 const WallpaperScreen = () => {
+  const { theme } = useTheme();
+  const styles = getStyles(theme);
+
   const navigation = useNavigation<any>();
   const [selectedCategory, setSelectedCategory] = useState('All');
   const [searchQuery, setSearchQuery] = useState('');
@@ -107,8 +99,7 @@ const WallpaperScreen = () => {
   const handleWallpaperPress = (item: (typeof WALLPAPERS)[0]) => {
     navigation.navigate('WallpaperPreview', {
       title: item.title,
-      source: item.source,
-    });
+      source: item.source});
   };
 
   const filteredWallpapers = useMemo(() => {
@@ -130,13 +121,13 @@ const WallpaperScreen = () => {
     >
       <Image source={item.source} style={styles.image} resizeMode="cover" />
       <View style={styles.cardOverlay}>
-        <Text style={styles.cardTitle}>{item.title}</Text>
-        <Text style={styles.cardTagline} numberOfLines={1}>
+        <TitleText size="md" colorVariant="primary" style={styles.cardTitle}>{item.title}</TitleText>
+        <BodyText size="md" colorVariant="onSurface" style={styles.cardTagline} numberOfLines={1}>
           {item.tagline}
-        </Text>
+        </BodyText>
       </View>
       <View style={styles.categoryBadge}>
-        <Text style={styles.categoryBadgeText}>{item.category}</Text>
+        <LabelText size="md" colorVariant="secondary" style={styles.categoryBadgeText}>{item.category}</LabelText>
       </View>
     </TouchableOpacity>
   );
@@ -147,10 +138,10 @@ const WallpaperScreen = () => {
 
       {/* Header section with rich spiritual typography */}
       <View style={styles.header}>
-        <Text style={styles.headerTitle}>Divine Wallpapers</Text>
-        <Text style={styles.headerSubtitle}>
+        <TitleText size="md" colorVariant="primary" style={styles.headerTitle}>Divine Wallpapers</TitleText>
+        <TitleText size="md" colorVariant="primary" style={styles.headerSubtitle}>
           Pure HD wallpapers of Gods & Goddesses
-        </Text>
+        </TitleText>
       </View>
 
       {/* Modern Search bar */}
@@ -158,13 +149,13 @@ const WallpaperScreen = () => {
         <Icon
           name="search"
           size={moderateScale(18)}
-          color="#8E8E93"
+          color={theme.colors.onSurfaceVariant}
           style={styles.searchIcon}
         />
         <TextInput
           style={styles.searchInput}
           placeholder="Search deities..."
-          placeholderTextColor="#8E8E93"
+          placeholderTextColor={theme.colors.onSurfaceVariant}
           value={searchQuery}
           onChangeText={setSearchQuery}
           clearButtonMode="while-editing"
@@ -174,7 +165,7 @@ const WallpaperScreen = () => {
             <Icon
               name="close-circle"
               size={moderateScale(18)}
-              color="#8E8E93"
+              color={theme.colors.onSurfaceVariant}
             />
           </TouchableOpacity>
         )}
@@ -192,14 +183,14 @@ const WallpaperScreen = () => {
             onPress={() => setSelectedCategory(category)}
             activeOpacity={0.8}
           >
-            <Text
+            <BodyText size="md" colorVariant="onSurface"
               style={[
                 styles.categoryText,
                 selectedCategory === category && styles.categoryTextActive,
               ]}
             >
               {category}
-            </Text>
+            </BodyText>
           </TouchableOpacity>
         ))}
       </View>
@@ -216,107 +207,93 @@ const WallpaperScreen = () => {
         />
       ) : (
         <View style={styles.emptyContainer}>
-          <Icon name="image-outline" size={moderateScale(48)} color="#3A3A4C" />
-          <Text style={styles.emptyText}>No wallpapers found</Text>
+          <Icon name="image-outline" size={moderateScale(48)} color={theme.colors.outline} />
+          <BodyText size="md" colorVariant="onSurface" style={styles.emptyText}>No wallpapers found</BodyText>
         </View>
       )}
     </View>
   );
 };
 
-const styles = StyleSheet.create({
+const getStyles = (theme: AppTheme) => StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#E8E5DF', // Soft Greige/Sand
+    backgroundColor: theme.colors.surface, // Soft Greige/Sand
   },
   statusBar: {
-    backgroundColor: '#E8E5DF',
-  },
+    backgroundColor: theme.colors.surface},
   header: {
     paddingHorizontal: moderateScale(16),
     paddingTop: verticalScale(16),
-    paddingBottom: verticalScale(8),
-  },
+    paddingBottom: verticalScale(8)},
   headerTitle: {
     fontSize: moderateScale(26),
     fontWeight: '800',
-    color: '#B8860B', // Warm Ochre
-    letterSpacing: 0.5,
-  },
+    color: theme.colors.primary, // Warm Ochre
+    letterSpacing: 0.5},
   headerSubtitle: {
     fontSize: moderateScale(13),
-    color: '#4A4A4A', // Charcoal
-    marginTop: verticalScale(2),
-  },
+    color: theme.colors.onSurface, // Charcoal
+    marginTop: verticalScale(2)},
   searchContainer: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#D8D2C2', // Soft Beige
+    backgroundColor: theme.colors.surfaceContainer.medium, // Soft Beige
     marginHorizontal: moderateScale(16),
     marginVertical: verticalScale(8),
     paddingHorizontal: moderateScale(12),
     borderRadius: moderateScale(10),
-    height: verticalScale(40),
-  },
+    height: verticalScale(40)},
   searchIcon: {
-    marginRight: moderateScale(8),
-  },
+    marginRight: moderateScale(8)},
   searchInput: {
     flex: 1,
-    color: '#4A4A4A', // Charcoal
+    color: theme.colors.onSurface, // Charcoal
     fontSize: moderateScale(14),
-    padding: 0,
-  },
+    padding: 0},
   categoryContainer: {
     flexDirection: 'row',
     paddingHorizontal: moderateScale(16),
-    marginVertical: verticalScale(8),
-  },
+    marginVertical: verticalScale(8)},
   categoryButton: {
     paddingHorizontal: moderateScale(18),
     paddingVertical: verticalScale(6),
     borderRadius: moderateScale(20),
-    backgroundColor: '#D8D2C2', // Soft Beige
+    backgroundColor: theme.colors.surfaceContainer.medium, // Soft Beige
     marginRight: moderateScale(10),
     borderWidth: 1,
-    borderColor: '#94A1C2', // Slate Blue
+    borderColor: theme.colors.outline, // Slate Blue
   },
   categoryButtonActive: {
-    backgroundColor: '#B8860B', // Warm Ochre
-    borderColor: '#B8860B',
-  },
+    backgroundColor: theme.colors.primary, // Warm Ochre
+    borderColor: theme.colors.primary},
   categoryText: {
     fontSize: moderateScale(13),
     fontWeight: '600',
-    color: '#4A4A4A', // Charcoal
+    color: theme.colors.onSurface, // Charcoal
   },
   categoryTextActive: {
-    color: '#FFFFFF',
-  },
+    color: theme.colors.onSurface},
   listContent: {
     padding: moderateScale(16),
-    paddingBottom: verticalScale(32),
-  },
+    paddingBottom: verticalScale(32)},
   columnWrapper: {
     justifyContent: 'space-between',
-    marginBottom: moderateScale(16),
-  },
+    marginBottom: moderateScale(16)},
   card: {
     width: COLUMN_WIDTH,
     height: verticalScale(240), // Taller card for portrait mobile screen fit
     borderRadius: moderateScale(16),
     overflow: 'hidden',
-    backgroundColor: '#D8D2C2', // Soft Beige
+    backgroundColor: theme.colors.surfaceContainer.medium, // Soft Beige
     elevation: 6,
-    shadowColor: '#4A4A4A',
+    shadowColor: theme.colors.onSurface,
     shadowOffset: { width: 0, height: 4 },
     shadowOpacity: 0.2,
-    shadowRadius: 10,
-  },
+    shadowRadius: 10},
   image: {
     width: '100%',
-    height: '100%',
-  },
+    height: '100%'},
   cardOverlay: {
     position: 'absolute',
     bottom: 0,
@@ -325,19 +302,16 @@ const styles = StyleSheet.create({
     padding: moderateScale(12),
     backgroundColor: 'rgba(0,0,0,0.6)', // Slightly darker for high text readability
     borderTopLeftRadius: moderateScale(8),
-    borderTopRightRadius: moderateScale(8),
-  },
+    borderTopRightRadius: moderateScale(8)},
   cardTitle: {
-    color: '#DAA520', // Goldenrod
+    color: theme.colors.secondary, // Goldenrod
     fontSize: moderateScale(15),
-    fontWeight: '700',
-  },
+    fontWeight: '700'},
   cardTagline: {
-    color: '#E8E5DF', // Soft Greige
+    color: theme.colors.surface, // Soft Greige
     fontSize: moderateScale(11),
     fontWeight: '500',
-    marginTop: verticalScale(2),
-  },
+    marginTop: verticalScale(2)},
   categoryBadge: {
     position: 'absolute',
     top: moderateScale(10),
@@ -345,26 +319,21 @@ const styles = StyleSheet.create({
     backgroundColor: 'rgba(0, 0, 0, 0.6)',
     paddingHorizontal: moderateScale(8),
     paddingVertical: verticalScale(3),
-    borderRadius: moderateScale(8),
-  },
+    borderRadius: moderateScale(8)},
   categoryBadgeText: {
-    color: '#DAA520', // Goldenrod
+    color: theme.colors.secondary, // Goldenrod
     fontSize: moderateScale(10),
     fontWeight: '700',
-    textTransform: 'uppercase',
-  },
+    textTransform: 'uppercase'},
   emptyContainer: {
     flex: 1,
     justifyContent: 'center',
     alignItems: 'center',
-    paddingTop: verticalScale(80),
-  },
+    paddingTop: verticalScale(80)},
   emptyText: {
-    color: '#4A4A4A', // Charcoal
+    color: theme.colors.onSurface, // Charcoal
     fontSize: moderateScale(15),
     fontWeight: '600',
-    marginTop: verticalScale(12),
-  },
-});
+    marginTop: verticalScale(12)}});
 
 export default WallpaperScreen;

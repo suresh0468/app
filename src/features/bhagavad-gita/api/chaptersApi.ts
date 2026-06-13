@@ -14,16 +14,13 @@ const chaptersApi = apiSlice.injectEndpoints({
     listChapters: builder.query<Chapter[], ListChaptersParams>({
       query: ({page_id, page_size}) => ({
         url: '/chapters',
-        params: {page_id, page_size},
-      }),
+        params: {page_id, page_size}}),
       transformResponse: (response: ChapterDTO[]) =>
         response.map(item => ({
           id: item.ID,
           title: item.Title,
           subtitle: item.Subtitle,
-          description: item.Description,
-        })),
-    }),
+          description: item.Description}))}),
 
     getChapter: builder.query<Chapter, number>({
       query: id => `/chapters/${id}`,
@@ -31,14 +28,10 @@ const chaptersApi = apiSlice.injectEndpoints({
         id: item.ID,
         title: item.Title,
         subtitle: item.Subtitle,
-        description: item.Description,
-      }),
+        description: item.Description}),
       providesTags: (_result, _error, id) => [
         {type: Tags.Chapters, id: id.toString()},
-      ],
-    }),
-  }),
-});
+      ]})})});
 
 export const {useListChaptersQuery, useGetChapterQuery} = chaptersApi;
 export default chaptersApi;

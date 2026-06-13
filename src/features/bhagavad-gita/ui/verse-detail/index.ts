@@ -11,7 +11,5 @@ export {
   MeaningSection,
   TransliterationSection,
   PurportSection,
-  EngineErrorBanner,
-} from './VerseDetailSections';
+  EngineErrorBanner} from './VerseDetailSections';
 export type { PlayerProps } from './VerseDetailSections';
-export { default as COLORS } from './colors';

@@ -1,12 +1,14 @@
 import React from 'react';
-import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
+import { View, StyleSheet, TouchableOpacity } from 'react-native';
 import { scale, verticalScale, moderateScale } from '@src/shared/lib/ui-scaling';
 import { HighlightRange } from '../../model/useTts';
 import { StatusBarCover } from '@src/shared/ui/layout';
-import COLORS from './colors';
 import TtsPlayerBar, { TtsPlayerBarProps } from './TtsPlayerBar';
 import HighlightedText from './HighlightedText';
 
+import { TitleText, BodyText, LabelText } from '@src/shared/ui/typography';
+import { useTheme } from '@src/shared/lib/theme';
+import { AppTheme } from '@src/shared/ui/theme';
 // ── Shared type for player props passed down from VerseDetailScreen ──
 export type PlayerProps = Omit<TtsPlayerBarProps, 'id' | 'text' | 'style'>;
 
@@ -24,23 +26,25 @@ export const Header = ({
   verseNumber,
   rate,
   onBack,
-  onSpeedPress,
-}: HeaderProps) => (
-  <>
+  onSpeedPress}: HeaderProps) => {
+  const { theme } = useTheme();
+  const styles = getStyles(theme);
+  return (<>
     <StatusBarCover style={styles.statusBar} />
     <View style={styles.header}>
       <TouchableOpacity onPress={onBack} style={styles.backButton}>
-        <Text style={styles.backIcon}>‹</Text>
+        <BodyText size="md" colorVariant="onSurface" style={styles.backIcon}>‹</BodyText>
       </TouchableOpacity>
-      <Text style={styles.headerTitle}>
+      <TitleText size="md" colorVariant="primary" style={styles.headerTitle}>
         CH. {chapterNumber} {'>'} VERSE {verseNumber}
-      </Text>
+      </TitleText>
       <TouchableOpacity onPress={onSpeedPress} style={styles.speedTrigger}>
-        <Text style={styles.speedTriggerText}>{rate.toFixed(2)}x</Text>
+        <BodyText size="md" colorVariant="onSurface" style={styles.speedTriggerText}>{rate.toFixed(2)}x</BodyText>
       </TouchableOpacity>
     </View>
   </>
-);
+  );
+};
 
 // ── Verse Detail Card ──
 // Named "VerseDetailCard" to avoid conflict with the existing list-level VerseCard.
@@ -55,8 +59,10 @@ export const VerseDetailCard = ({
   text,
   currentId,
   highlightRange,
-  playerProps,
-}: VerseDetailCardProps) => (
+  playerProps}: VerseDetailCardProps) => {
+  const { theme } = useTheme();
+  const styles = getStyles(theme);
+  return (
   <View style={styles.verseCard}>
     <HighlightedText
       id="verse"
@@ -73,7 +79,8 @@ export const VerseDetailCard = ({
       style={styles.cardPlayerBar}
     />
   </View>
-);
+  );
+};
 
 // ── Meaning Section ──
 interface MeaningSectionProps {
@@ -87,12 +94,14 @@ export const MeaningSection = ({
   meaning,
   currentId,
   highlightRange,
-  playerProps,
-}: MeaningSectionProps) => (
+  playerProps}: MeaningSectionProps) => {
+  const { theme } = useTheme();
+  const styles = getStyles(theme);
+  return (
   <View style={styles.meaningSection}>
-    <Text style={styles.meaningText}>
-      <Text style={styles.meaningLabel}>Meaning: </Text>
-    </Text>
+    <BodyText size="md" colorVariant="onSurface" style={styles.meaningText}>
+      <LabelText size="md" colorVariant="secondary" style={styles.meaningLabel}>Meaning: </LabelText>
+    </BodyText>
     <HighlightedText
       id="meaning"
       text={meaning}
@@ -107,7 +116,8 @@ export const MeaningSection = ({
       style={styles.floatingPlayerBar}
     />
   </View>
-);
+  );
+};
 
 // ── Transliteration Section ──
 interface TransliterationSectionProps {
@@ -119,12 +129,14 @@ interface TransliterationSectionProps {
 export const TransliterationSection = ({
   transliteration,
   currentId,
-  highlightRange,
-}: TransliterationSectionProps) => (
+  highlightRange}: TransliterationSectionProps) => {
+  const { theme } = useTheme();
+  const styles = getStyles(theme);
+  return (
   <View style={styles.meaningSection}>
-    <Text style={styles.meaningText}>
-      <Text style={styles.meaningLabel}>Transliteration: </Text>
-    </Text>
+    <BodyText size="md" colorVariant="onSurface" style={styles.meaningText}>
+      <LabelText size="md" colorVariant="secondary" style={styles.meaningLabel}>Transliteration: </LabelText>
+    </BodyText>
     <HighlightedText
       id="transliteration"
       text={transliteration}
@@ -133,7 +145,8 @@ export const TransliterationSection = ({
       style={styles.meaningText}
     />
   </View>
-);
+  );
+};
 
 // ── Purport Section ──
 interface PurportSectionProps {
@@ -147,10 +160,12 @@ export const PurportSection = ({
   explanation,
   currentId,
   highlightRange,
-  playerProps,
-}: PurportSectionProps) => (
+  playerProps}: PurportSectionProps) => {
+  const { theme } = useTheme();
+  const styles = getStyles(theme);
+  return (
   <View style={styles.purportSection}>
-    <Text style={styles.purportTitle}>In-Depth Meaning (Purport)</Text>
+    <TitleText size="md" colorVariant="primary" style={styles.purportTitle}>In-Depth Meaning (Purport)</TitleText>
     <HighlightedText
       id="purport"
       text={explanation}
@@ -166,7 +181,8 @@ export const PurportSection = ({
       style={styles.cardPlayerBar}
     />
   </View>
-);
+  );
+};
 
 // ── Engine Error Banner ──
 interface EngineErrorBannerProps {
@@ -176,22 +192,24 @@ interface EngineErrorBannerProps {
 
 export const EngineErrorBanner = ({
   error,
-  onRetry,
-}: EngineErrorBannerProps) => (
+  onRetry}: EngineErrorBannerProps) => {
+  const { theme } = useTheme();
+  const styles = getStyles(theme);
+  return (
   <View style={styles.errorBanner}>
-    <Text style={styles.errorBannerText}>⚠ {error}</Text>
+    <BodyText size="md" colorVariant="primary" style={styles.errorBannerText}>⚠ {error}</BodyText>
     <TouchableOpacity onPress={onRetry} style={styles.retryButton}>
-      <Text style={styles.retryButtonText}>Retry</Text>
+      <BodyText size="md" colorVariant="primary" style={styles.retryButtonText}>Retry</BodyText>
     </TouchableOpacity>
   </View>
-);
+  );
+};
 
 // ── Styles ──
-const styles = StyleSheet.create({
+const getStyles = (theme: AppTheme) => StyleSheet.create({
   // Status bar
   statusBar: {
-    backgroundColor: COLORS.backgroundPrimary,
-  },
+    backgroundColor: theme.colors.surface},
 
   // Header
   header: {
@@ -199,119 +217,102 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     alignItems: 'center',
     paddingHorizontal: scale(16),
-    backgroundColor: COLORS.backgroundPrimary,
+    backgroundColor: theme.colors.surface,
     borderBottomWidth: StyleSheet.hairlineWidth,
-    borderBottomColor: COLORS.border,
-  },
+    borderBottomColor: theme.colors.outline},
   backButton: {
     padding: moderateScale(8),
     width: moderateScale(40),
-    alignItems: 'center',
-  },
+    alignItems: 'center'},
   backIcon: {
     fontSize: moderateScale(28),
-    color: COLORS.charcoal,
-    fontWeight: '300',
-  },
+    color: theme.colors.onSurface,
+    fontWeight: '300'},
   headerTitle: {
     fontSize: moderateScale(13),
     fontWeight: '600',
-    color: COLORS.textMedium,
+    color: theme.colors.onSurfaceVariant,
     letterSpacing: 1.5,
-    textAlign: 'center',
-  },
+    textAlign: 'center'},
   speedTrigger: {
     padding: moderateScale(8),
     width: moderateScale(50),
     alignItems: 'center',
-    backgroundColor: COLORS.backgroundSecondary,
-    borderRadius: moderateScale(8),
-  },
+    backgroundColor: theme.colors.surfaceContainer.medium,
+    borderRadius: moderateScale(8)},
   speedTriggerText: {
     fontSize: moderateScale(12),
     fontWeight: '600',
-    color: COLORS.olive,
-  },
+    color: theme.colors.secondary},
 
   // Verse card
   verseCard: {
-    backgroundColor: COLORS.white,
+    backgroundColor: theme.colors.surfaceContainer.medium,
     borderRadius: moderateScale(16),
     marginBottom: verticalScale(24),
     borderWidth: 1,
-    borderColor: COLORS.border,
+    borderColor: theme.colors.outline,
     shadowColor: '#000',
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.04,
     shadowRadius: 8,
     elevation: 2,
-    overflow: 'hidden',
-  },
+    overflow: 'hidden'},
   verseText: {
     fontSize: moderateScale(20),
     fontWeight: 'bold',
-    color: COLORS.charcoal,
+    color: theme.colors.onSurface,
     textAlign: 'center',
     lineHeight: verticalScale(34),
     paddingHorizontal: moderateScale(24),
     paddingTop: moderateScale(28),
-    paddingBottom: moderateScale(20),
-  },
+    paddingBottom: moderateScale(20)},
   cardDivider: {
     height: 1,
-    backgroundColor: COLORS.border,
-    opacity: 0.5,
-  },
+    backgroundColor: theme.colors.outline,
+    opacity: 0.5},
   cardPlayerBar: {
-    backgroundColor: '#F5F2E9',
-  },
+    backgroundColor: '#F5F2E9'},
 
   // Meaning section
   meaningSection: {
     marginBottom: verticalScale(20),
-    paddingHorizontal: scale(4),
-  },
+    paddingHorizontal: scale(4)},
   meaningLabel: {
     fontSize: moderateScale(15),
     fontWeight: 'bold',
-    color: COLORS.textDark,
-  },
+    color: theme.colors.onSurface},
   meaningText: {
     fontSize: moderateScale(15),
-    color: COLORS.textMedium,
+    color: theme.colors.onSurfaceVariant,
     lineHeight: verticalScale(24),
-    marginBottom: verticalScale(12),
-  },
+    marginBottom: verticalScale(12)},
   floatingPlayerBar: {
-    backgroundColor: '#FAF8F5',
+    backgroundColor: theme.colors.surfaceContainer.medium,
     borderRadius: moderateScale(12),
     borderWidth: 1,
-    borderColor: COLORS.border,
-  },
+    borderColor: theme.colors.outline},
 
   // Purport section
   purportSection: {
-    backgroundColor: COLORS.cardBackground,
+    backgroundColor: theme.colors.surfaceContainer.medium,
     borderRadius: moderateScale(16),
     borderWidth: 1,
-    borderColor: COLORS.border,
-    overflow: 'hidden',
-  },
+    borderColor: theme.colors.outline,
+    overflow: 'hidden'},
   purportTitle: {
     fontSize: moderateScale(16),
     fontWeight: 'bold',
-    color: COLORS.textDark,
+    color: theme.colors.onSurface,
     marginBottom: verticalScale(14),
     paddingHorizontal: moderateScale(24),
-    paddingTop: moderateScale(24),
-  },
+    paddingTop: moderateScale(24)},
   purportText: {
     fontSize: moderateScale(14),
-    color: COLORS.textMedium,
+    color: theme.colors.onSurfaceVariant,
     lineHeight: verticalScale(23),
     paddingHorizontal: moderateScale(24),
-    paddingBottom: moderateScale(20),
-  },
+    paddingBottom: moderateScale(20)},
 
   // Error banner
   errorBanner: {
@@ -323,24 +324,19 @@ const styles = StyleSheet.create({
     marginBottom: verticalScale(16),
     flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'space-between',
-  },
+    justifyContent: 'space-between'},
   errorBannerText: {
     flex: 1,
     fontSize: moderateScale(12),
     color: '#E65100',
     lineHeight: moderateScale(18),
-    marginRight: moderateScale(12),
-  },
+    marginRight: moderateScale(12)},
   retryButton: {
-    backgroundColor: COLORS.olive,
+    backgroundColor: theme.colors.secondary,
     borderRadius: moderateScale(8),
     paddingHorizontal: moderateScale(14),
-    paddingVertical: moderateScale(6),
-  },
+    paddingVertical: moderateScale(6)},
   retryButtonText: {
     fontSize: moderateScale(12),
     fontWeight: '600',
-    color: COLORS.white,
-  },
-});
+    color: theme.colors.onSurface}});

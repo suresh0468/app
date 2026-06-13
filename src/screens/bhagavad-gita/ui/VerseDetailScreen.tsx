@@ -1,5 +1,5 @@
 import React, { useState, useCallback } from 'react';
-import { View, Text, StyleSheet, ScrollView } from 'react-native';
+import { View, StyleSheet, ScrollView } from 'react-native';
 import { useNavigation, useRoute, RouteProp } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import {
@@ -10,7 +10,6 @@ import {
 import {
   Verse,
   useTts,
-  COLORS,
   Header,
   EngineErrorBanner,
   SpeedControlModal,
@@ -23,8 +22,15 @@ import type { TabKey } from '@src/features/bhagavad-gita';
 
 import { BhagavadGitaStackParamList } from '@src/app/navigation/BhagavadGeethaStack';
 
+import { BodyText, LabelText } from '@src/shared/ui/typography';
+import { useTheme } from '@src/shared/lib/theme';
+import { AppTheme } from '@src/shared/ui/theme';
+
 type NavigationProp = NativeStackNavigationProp<BhagavadGitaStackParamList>;
-type VerseDetailRouteProp = RouteProp<BhagavadGitaStackParamList, 'VerseDetail'>;
+type VerseDetailRouteProp = RouteProp<
+  BhagavadGitaStackParamList,
+  'VerseDetail'
+>;
 
 /**
  * Maps each tab to the TTS id + text that should be spoken for it.
@@ -44,6 +50,8 @@ const VerseDetailScreen = () => {
   const navigation = useNavigation<NavigationProp>();
   const route = useRoute<VerseDetailRouteProp>();
   const { verse } = route.params;
+  const { theme } = useTheme();
+  const styles = getStyles(theme);
 
   const [activeTab, setActiveTab] = useState<TabKey>('sloka');
   const [speedModalVisible, setSpeedModalVisible] = useState(false);
@@ -105,7 +113,13 @@ const VerseDetailScreen = () => {
 
         {/* ── Sloka (always visible at top) ── */}
         <View style={styles.slokaCard}>
-          <Text style={styles.slokaLabel}>SLOKA</Text>
+          <LabelText
+            size="md"
+            colorVariant="secondary"
+            style={styles.slokaLabel}
+          >
+            SLOKA
+          </LabelText>
           {activeTab === 'sloka' ? (
             // Highlighted word-by-word when sloka tab is active
             <HighlightedText
@@ -117,23 +131,45 @@ const VerseDetailScreen = () => {
             />
           ) : (
             // Static display when other tabs are active
-            <Text style={styles.slokaText}>{verse.text}</Text>
+            <BodyText
+              size="md"
+              colorVariant="onSurface"
+              style={styles.slokaText}
+            >
+              {verse.text}
+            </BodyText>
           )}
         </View>
 
         {/* ── Tab-specific content ── */}
         {activeTab === 'sloka' && !!verse.transliteration && (
           <View style={styles.transliterationCard}>
-            <Text style={styles.sectionLabel}>TRANSLITERATION</Text>
-            <Text style={styles.transliterationText}>
+            <LabelText
+              size="md"
+              colorVariant="secondary"
+              style={styles.sectionLabel}
+            >
+              TRANSLITERATION
+            </LabelText>
+            <BodyText
+              size="md"
+              colorVariant="onSurface"
+              style={styles.transliterationText}
+            >
               {verse.transliteration}
-            </Text>
+            </BodyText>
           </View>
         )}
 
         {activeTab === 'meaning' && (
           <View style={styles.teleprompterCard}>
-            <Text style={styles.sectionLabel}>MEANING</Text>
+            <LabelText
+              size="md"
+              colorVariant="secondary"
+              style={styles.sectionLabel}
+            >
+              MEANING
+            </LabelText>
             <TeleprompterView
               text={verse.meaning}
               currentId={currentId}
@@ -145,7 +181,13 @@ const VerseDetailScreen = () => {
 
         {activeTab === 'purport' && (
           <View style={styles.teleprompterCard}>
-            <Text style={styles.sectionLabel}>IN-DEPTH MEANING</Text>
+            <LabelText
+              size="md"
+              colorVariant="secondary"
+              style={styles.sectionLabel}
+            >
+              IN-DEPTH MEANING
+            </LabelText>
             <TeleprompterView
               text={verse.explanation}
               currentId={currentId}
@@ -184,89 +226,90 @@ const VerseDetailScreen = () => {
 };
 
 // ── Styles ──
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: COLORS.backgroundPrimary,
-  },
-  scrollView: {
-    flex: 1,
-  },
-  scrollContent: {
-    paddingHorizontal: scale(20),
-    flex: 1,
-  },
+const getStyles = (theme: AppTheme) =>
+  StyleSheet.create({
+    container: {
+      flex: 1,
+      backgroundColor: theme.colors.surface,
+    },
+    scrollView: {
+      flex: 1,
+    },
+    scrollContent: {
+      paddingHorizontal: scale(20),
+      flex: 1,
+    },
 
-  // ── Sloka card (always visible) ──
-  slokaCard: {
-    backgroundColor: COLORS.white,
-    borderRadius: moderateScale(16),
-    marginBottom: verticalScale(16),
-    borderWidth: 1,
-    borderColor: COLORS.border,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.04,
-    shadowRadius: 8,
-    elevation: 2,
-    overflow: 'hidden',
-    paddingVertical: verticalScale(20),
-    paddingHorizontal: scale(20),
-  },
-  slokaLabel: {
-    fontSize: moderateScale(11),
-    fontWeight: '700',
-    color: COLORS.warmOchre,
-    textAlign: 'center',
-    letterSpacing: 2,
-    marginBottom: verticalScale(12),
-  },
-  slokaText: {
-    fontSize: moderateScale(20),
-    fontWeight: 'bold',
-    color: COLORS.charcoal,
-    textAlign: 'center',
-    lineHeight: verticalScale(34),
-  },
+    // ── Sloka card (always visible) ──
+    slokaCard: {
+      backgroundColor: theme.colors.surfaceContainer.medium,
+      borderRadius: moderateScale(16),
+      marginBottom: verticalScale(16),
+      borderWidth: 1,
+      borderColor: theme.colors.outline,
+      shadowColor: '#000',
+      shadowOffset: { width: 0, height: 2 },
+      shadowOpacity: 0.04,
+      shadowRadius: 8,
+      elevation: 2,
+      overflow: 'hidden',
+      paddingVertical: verticalScale(20),
+      paddingHorizontal: scale(20),
+    },
+    slokaLabel: {
+      fontSize: moderateScale(11),
+      fontWeight: '700',
+      color: theme.colors.primary,
+      textAlign: 'center',
+      letterSpacing: 2,
+      marginBottom: verticalScale(12),
+    },
+    slokaText: {
+      fontSize: moderateScale(20),
+      fontWeight: 'bold',
+      color: theme.colors.onSurface,
+      textAlign: 'center',
+      lineHeight: verticalScale(34),
+    },
 
-  // ── Transliteration card (sloka tab only) ──
-  transliterationCard: {
-    backgroundColor: COLORS.cardBackground,
-    borderRadius: moderateScale(16),
-    marginBottom: verticalScale(16),
-    borderWidth: 1,
-    borderColor: COLORS.border,
-    paddingVertical: verticalScale(20),
-    paddingHorizontal: scale(20),
-  },
-  transliterationText: {
-    fontSize: moderateScale(15),
-    color: COLORS.textMedium,
-    textAlign: 'center',
-    lineHeight: verticalScale(26),
-  },
+    // ── Transliteration card (sloka tab only) ──
+    transliterationCard: {
+      backgroundColor: theme.colors.surfaceContainer.medium,
+      borderRadius: moderateScale(16),
+      marginBottom: verticalScale(16),
+      borderWidth: 1,
+      borderColor: theme.colors.outline,
+      paddingVertical: verticalScale(20),
+      paddingHorizontal: scale(20),
+    },
+    transliterationText: {
+      fontSize: moderateScale(15),
+      color: theme.colors.onSurfaceVariant,
+      textAlign: 'center',
+      lineHeight: verticalScale(26),
+    },
 
-  // ── Section label ──
-  sectionLabel: {
-    fontSize: moderateScale(11),
-    fontWeight: '700',
-    color: COLORS.warmOchre,
-    textAlign: 'center',
-    letterSpacing: 2,
-    marginBottom: verticalScale(4),
-  },
+    // ── Section label ──
+    sectionLabel: {
+      fontSize: moderateScale(11),
+      fontWeight: '700',
+      color: theme.colors.primary,
+      textAlign: 'center',
+      letterSpacing: 2,
+      marginBottom: verticalScale(4),
+    },
 
-  // ── Teleprompter card (meaning/purport tabs) ──
-  teleprompterCard: {
-    backgroundColor: COLORS.cardBackground,
-    borderRadius: moderateScale(16),
-    marginBottom: verticalScale(16),
-    borderWidth: 1,
-    borderColor: COLORS.border,
-    paddingTop: verticalScale(20),
-    overflow: 'hidden',
-    flex: 1,
-  },
-});
+    // ── Teleprompter card (meaning/purport tabs) ──
+    teleprompterCard: {
+      backgroundColor: theme.colors.surfaceContainer.medium,
+      borderRadius: moderateScale(16),
+      marginBottom: verticalScale(16),
+      borderWidth: 1,
+      borderColor: theme.colors.outline,
+      paddingTop: verticalScale(20),
+      overflow: 'hidden',
+      flex: 1,
+    },
+  });
 
 export default VerseDetailScreen;

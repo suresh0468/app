@@ -14,17 +14,13 @@ interface Sloka {
 const slokasApi = apiSlice.injectEndpoints({
   endpoints: builder => ({
     listSlokasByChapter: builder.query<Sloka[], number>({
-      query: chapterId => `/chapters/${chapterId}/slokas`,
-    }),
+      query: chapterId => `/chapters/${chapterId}/slokas`}),
 
     getSloka: builder.query<Sloka, number>({
       query: id => `/slokas/${id}`,
       providesTags: (_result, _error, id) => [
         {type: Tags.Slokas, id: id.toString()},
-      ],
-    }),
-  }),
-});
+      ]})})});
 
 export const {useListSlokasByChapterQuery, useGetSlokaQuery} = slokasApi;
 export default slokasApi;

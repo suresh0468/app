@@ -1,16 +1,19 @@
+import { useTheme } from '@src/shared/lib/theme';
+import { AppTheme } from '@src/shared/ui/theme';
 import React from 'react';
-import {
-  View,
-  Text,
+import { View,
   StyleSheet,
   TouchableOpacity,
-  ScrollView,
-} from 'react-native';
+  ScrollView } from 'react-native';
 import { StatusBarCover } from '@src/shared/ui/layout';
 import { moderateScale, scale, verticalScale } from '@src/shared/lib/ui-scaling';
 import { useNavigation } from '@react-navigation/native';
 
+import { TitleText } from '@src/shared/ui/typography';
 const HomeScreen = () => {
+  const { theme } = useTheme();
+  const styles = getStyles(theme);
+
   const navigation = useNavigation<any>();
 
   const features = [
@@ -18,22 +21,20 @@ const HomeScreen = () => {
       id: 'geet',
       title: 'Bhagavad Gita',
       subtitle: 'The Song of God',
-      route: 'BhagavadGita',
-    },
+      route: 'BhagavadGita'},
     {
       id: 'ramayana',
       title: 'Ramayana',
       subtitle: 'Coming Soon',
       image: null,
-      disabled: true,
-    },
+      disabled: true},
   ];
 
   return (
     <View style={styles.container}>
       <StatusBarCover style={styles.statusBar} />
       <View style={styles.topBar}>
-        <Text style={styles.topBarTitle}>Home</Text>
+        <TitleText size="lg" colorVariant="primary" style={styles.topBarTitle}>Home</TitleText>
       </View>
 
       <ScrollView contentContainerStyle={styles.scrollContent}>
@@ -47,8 +48,8 @@ const HomeScreen = () => {
           >
             <View style={styles.cardContent}>
               <View style={styles.textContainer}>
-                <Text style={styles.cardTitle}>{item.title}</Text>
-                <Text style={styles.cardSubtitle}>{item.subtitle}</Text>
+                <TitleText size="md" colorVariant="primary" style={styles.cardTitle}>{item.title}</TitleText>
+                <TitleText size="md" colorVariant="primary" style={styles.cardSubtitle}>{item.subtitle}</TitleText>
               </View>
             </View>
           </TouchableOpacity>
@@ -58,68 +59,60 @@ const HomeScreen = () => {
   );
 };
 
-const styles = StyleSheet.create({
+const getStyles = (theme: AppTheme) => StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#E8E5DF', // Soft Greige
+    backgroundColor: theme.colors.surface, // Soft Greige
   },
   statusBar: {
-    backgroundColor: '#D8D2C2', // Soft Beige
+    backgroundColor: theme.colors.surfaceContainer.medium, // Soft Beige
   },
   topBar: {
     height: verticalScale(56),
     justifyContent: 'center',
     alignItems: 'center',
-    backgroundColor: '#D8D2C2', // Soft Beige
+    backgroundColor: theme.colors.surfaceContainer.medium, // Soft Beige
     borderBottomWidth: 1,
-    borderBottomColor: '#94A1C2', // Slate Blue
+    borderBottomColor: theme.colors.outline, // Slate Blue
   },
   topBarTitle: {
     fontSize: moderateScale(20),
     fontWeight: 'bold',
-    color: '#B8860B', // Warm Ochre
+    color: theme.colors.primary, // Warm Ochre
   },
   scrollContent: {
-    padding: moderateScale(16),
-  },
+    padding: moderateScale(16)},
   card: {
-    backgroundColor: '#D8D2C2', // Soft Beige
+    backgroundColor: theme.colors.surfaceContainer.medium, // Soft Beige
     borderRadius: moderateScale(12),
     marginBottom: verticalScale(16),
     padding: moderateScale(16),
-    shadowColor: '#4A4A4A', // Charcoal
+    shadowColor: theme.colors.onSurface, // Charcoal
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.1,
     shadowRadius: 4,
-    elevation: 3,
-  },
+    elevation: 3},
   disabledCard: {
-    opacity: 0.6,
-  },
+    opacity: 0.6},
   cardContent: {
     flexDirection: 'row',
     justifyContent: 'space-between',
-    alignItems: 'center',
-  },
+    alignItems: 'center'},
   textContainer: {
-    flex: 1,
-  },
+    flex: 1},
   cardTitle: {
     fontSize: moderateScale(18),
     fontWeight: 'bold',
-    color: '#4A4A4A', // Charcoal
+    color: theme.colors.onSurface, // Charcoal
   },
   cardSubtitle: {
     fontSize: moderateScale(14),
-    color: '#B8860B', // Warm Ochre
-    marginTop: verticalScale(4),
-  },
+    color: theme.colors.primary, // Warm Ochre
+    marginTop: verticalScale(4)},
   cardImage: {
     width: scale(60),
     height: scale(60),
     borderRadius: moderateScale(8),
-    marginLeft: scale(16),
-  },
-});
+    marginLeft: scale(16)}});
 
 export default HomeScreen;

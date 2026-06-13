@@ -30,12 +30,12 @@ const AppTabs = () => {
   return (
     <Tab.Navigator
       screenOptions={{
-        tabBarActiveTintColor: '#E67E22',
-        tabBarInactiveTintColor: '#95A5A6',
+        tabBarActiveTintColor: '#E8632C',
+        tabBarInactiveTintColor: '#ADA59A',
         tabBarStyle: {
-          backgroundColor: '#FFFFFF',
+          backgroundColor: '#241F19',
           borderTopWidth: 1,
-          borderTopColor: '#F0F0F0',
+          borderTopColor: '#34302A',
           height: moderateScale(60),
           paddingBottom: moderateScale(10),
           paddingTop: moderateScale(5),

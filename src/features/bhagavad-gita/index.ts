@@ -16,9 +16,7 @@ export {
   MeaningSection,
   TransliterationSection,
   PurportSection,
-  EngineErrorBanner,
-  COLORS,
-} from './ui/verse-detail';
+  EngineErrorBanner} from './ui/verse-detail';
 export type { TabKey, PlayerProps } from './ui/verse-detail';
 
 // ── API & Model ──

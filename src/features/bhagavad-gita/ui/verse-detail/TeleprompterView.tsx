@@ -1,9 +1,11 @@
 import React, { useMemo } from 'react';
-import { View, Text, StyleSheet } from 'react-native';
+import { View, StyleSheet } from 'react-native';
 import { verticalScale, moderateScale, scale } from '@src/shared/lib/ui-scaling';
 import { HighlightRange } from '../../model/useTts';
-import COLORS from './colors';
 
+import { BodyText } from '@src/shared/ui/typography';
+import { useTheme } from '@src/shared/lib/theme';
+import { AppTheme } from '@src/shared/ui/theme';
 // ── Types ──
 interface TeleprompterViewProps {
   text: string;
@@ -48,8 +50,7 @@ const splitIntoSentences = (text: string): Sentence[] => {
     sentences.push({
       text: trimmed,
       start,
-      end,
-    });
+      end});
   }
 
   // Fallback: if regex produced nothing, treat entire text as one sentence.
@@ -92,16 +93,17 @@ const HighlightedSentence = ({
   sentence,
   highlightRange,
   isActive,
-  textStyle,
-}: {
+  textStyle}: {
   sentence: Sentence;
   highlightRange: HighlightRange | null;
   isActive: boolean;
   textStyle: any;
 }) => {
+  const { theme } = useTheme();
+  const styles = getStyles(theme);
   // If this sentence is not the active one or no highlight, render plain.
   if (!isActive || !highlightRange) {
-    return <Text style={textStyle}>{sentence.text}</Text>;
+    return <BodyText size="md" colorVariant="onSurface" style={textStyle}>{sentence.text}</BodyText>;
   }
 
   // Map absolute highlight range to local offsets within this sentence's text.
@@ -117,11 +119,11 @@ const HighlightedSentence = ({
   const after = sentence.text.substring(clampedEnd);
 
   return (
-    <Text style={textStyle}>
+    <BodyText size="md" colorVariant="onSurface" style={textStyle}>
       {before}
-      <Text style={[textStyle, styles.highlightWord]}>{word}</Text>
-      <Text style={[textStyle, styles.unreadText]}>{after}</Text>
-    </Text>
+      <BodyText size="md" colorVariant="onSurface" style={[textStyle, styles.highlightWord]}>{word}</BodyText>
+      <BodyText size="md" colorVariant="onSurface" style={[textStyle, styles.unreadText]}>{after}</BodyText>
+    </BodyText>
   );
 };
 
@@ -140,8 +142,9 @@ const TeleprompterView = ({
   text,
   currentId,
   activeId,
-  highlightRange,
-}: TeleprompterViewProps) => {
+  highlightRange}: TeleprompterViewProps) => {
+  const { theme } = useTheme();
+  const styles = getStyles(theme);
   const sentences = useMemo(() => splitIntoSentences(text), [text]);
 
   const isActive = currentId === activeId;
@@ -163,14 +166,14 @@ const TeleprompterView = ({
   return (
     <View style={styles.container}>
       {/* Progress */}
-      <Text style={styles.progressText}>{progressText}</Text>
+      <BodyText size="md" colorVariant="onSurface" style={styles.progressText}>{progressText}</BodyText>
 
       {/* Previous sentence */}
       <View style={styles.sentenceRow}>
         {prevSentence ? (
-          <Text style={styles.prevSentenceText}>{prevSentence.text}</Text>
+          <BodyText size="md" colorVariant="onSurface" style={styles.prevSentenceText}>{prevSentence.text}</BodyText>
         ) : (
-          <Text style={styles.placeholderText}>{' '}</Text>
+          <BodyText size="md" colorVariant="onSurface" style={styles.placeholderText}>{' '}</BodyText>
         )}
       </View>
 
@@ -187,7 +190,7 @@ const TeleprompterView = ({
             textStyle={styles.currentSentenceText}
           />
         ) : (
-          <Text style={styles.currentSentenceText}>{' '}</Text>
+          <BodyText size="md" colorVariant="onSurface" style={styles.currentSentenceText}>{' '}</BodyText>
         )}
       </View>
 
@@ -197,9 +200,9 @@ const TeleprompterView = ({
       {/* Next sentence */}
       <View style={styles.sentenceRow}>
         {nextSentence ? (
-          <Text style={styles.nextSentenceText}>{nextSentence.text}</Text>
+          <BodyText size="md" colorVariant="onSurface" style={styles.nextSentenceText}>{nextSentence.text}</BodyText>
         ) : (
-          <Text style={styles.placeholderText}>{' '}</Text>
+          <BodyText size="md" colorVariant="onSurface" style={styles.placeholderText}>{' '}</BodyText>
         )}
       </View>
     </View>
@@ -207,67 +210,55 @@ const TeleprompterView = ({
 };
 
 // ── Styles ──
-const styles = StyleSheet.create({
+const getStyles = (theme: AppTheme) => StyleSheet.create({
   container: {
     paddingHorizontal: scale(16),
-    paddingVertical: verticalScale(16),
-  },
+    paddingVertical: verticalScale(16)},
   progressText: {
     fontSize: moderateScale(11),
-    color: COLORS.textLight,
+    color: theme.colors.onSurfaceVariant,
     textAlign: 'center',
     marginBottom: verticalScale(12),
-    letterSpacing: 1,
-  },
+    letterSpacing: 1},
   sentenceRow: {
     minHeight: verticalScale(48),
     justifyContent: 'center',
-    paddingVertical: verticalScale(8),
-  },
+    paddingVertical: verticalScale(8)},
   currentSentenceRow: {
     minHeight: verticalScale(72),
     justifyContent: 'center',
-    paddingVertical: verticalScale(12),
-  },
+    paddingVertical: verticalScale(12)},
   divider: {
     height: StyleSheet.hairlineWidth,
-    backgroundColor: COLORS.border,
+    backgroundColor: theme.colors.outline,
     opacity: 0.4,
-    marginHorizontal: scale(20),
-  },
+    marginHorizontal: scale(20)},
   prevSentenceText: {
     fontSize: moderateScale(14),
-    color: COLORS.textLight,
+    color: theme.colors.onSurfaceVariant,
     textAlign: 'center',
     lineHeight: verticalScale(22),
-    opacity: 0.5,
-  },
+    opacity: 0.5},
   currentSentenceText: {
     fontSize: moderateScale(18),
     fontWeight: '600',
-    color: COLORS.textDark,
+    color: theme.colors.onSurface,
     textAlign: 'center',
-    lineHeight: verticalScale(30),
-  },
+    lineHeight: verticalScale(30)},
   nextSentenceText: {
     fontSize: moderateScale(14),
-    color: COLORS.textLight,
+    color: theme.colors.onSurfaceVariant,
     textAlign: 'center',
     lineHeight: verticalScale(22),
-    opacity: 0.5,
-  },
+    opacity: 0.5},
   placeholderText: {
     fontSize: moderateScale(14),
-    color: 'transparent',
-  },
+    color: 'transparent'},
   highlightWord: {
     backgroundColor: '#FFE082',
     color: '#3A2A00',
-    borderRadius: 3,
-  },
+    borderRadius: 3},
   unreadText: {
-    color: '#3A2A004D',
-  },
-});
+    color: '#3A2A004D'}});
 
 export default TeleprompterView;

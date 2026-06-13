@@ -86,14 +86,12 @@ const initializeTtsEngine = async (
         return {
           success: false,
           reason:
-            'No text-to-speech engine found. Please install Google Text-to-Speech from the Play Store and restart the app.',
-        };
+            'No text-to-speech engine found. Please install Google Text-to-Speech from the Play Store and restart the app.'};
       }
     } else {
       return {
         success: false,
-        reason: `TTS engine initialization failed: ${err?.message ?? 'Unknown error'}`,
-      };
+        reason: `TTS engine initialization failed: ${err?.message ?? 'Unknown error'}`};
     }
   }
 
@@ -116,16 +114,14 @@ const initializeTtsEngine = async (
               text: 'Download',
               onPress: () => {
                 Tts.requestInstallData();
-              },
-            },
+              }},
             { text: 'Cancel', style: 'cancel' },
           ],
         );
       }
       return {
         success: false,
-        reason: `Telugu voice data is not available. Please download the "${TTS_LANGUAGE}" language pack in your device's TTS settings.`,
-      };
+        reason: `Telugu voice data is not available. Please download the "${TTS_LANGUAGE}" language pack in your device's TTS settings.`};
     }
 
     // Other unexpected errors — still allow the engine to work; it may
@@ -328,8 +324,7 @@ const useTts = () => {
         [
           {
             text: 'Retry',
-            onPress: () => runInit(),
-          },
+            onPress: () => runInit()},
           { text: 'OK', style: 'cancel' },
         ],
       );
@@ -475,8 +470,7 @@ const useTts = () => {
     /** Bump rate up by one step (0.05). */
     incrementRate,
     /** Bump rate down by one step (0.05). */
-    decrementRate,
-  };
+    decrementRate};
 };
 
 export default useTts;
