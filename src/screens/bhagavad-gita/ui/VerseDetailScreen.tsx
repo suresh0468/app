@@ -112,21 +112,23 @@ const VerseDetailScreen = () => {
   };
 
   const activeTextLength = getActiveText().length || 1;
-  const progress =
-    !highlightRange
-      ? 0
-      : Math.min((highlightRange.end / activeTextLength) * 100, 100);
+  const progress = !highlightRange
+    ? 0
+    : Math.min((highlightRange.end / activeTextLength) * 100, 100);
 
   return (
     <>
       <StatusBarCover style={styles.statusBar} />
 
       <View style={styles.container}>
+        {/* Deep base background */}
+        <View style={styles.baseBackground} />
+        {/* Divine Ambient Glow */}
         <LinearGradient
-          colors={[theme.colors.surfaceContainer.medium, theme.colors.surface]}
-          start={{ x: 0, y: 0 }}
-          end={{ x: 0, y: 0.6 }}
-          style={StyleSheet.absoluteFill}
+          colors={[theme.colors.primary, theme.colors.surface]}
+          start={{ x: 0.5, y: 0 }}
+          end={{ x: 0.5, y: 0.8 }}
+          style={styles.ambientGlow}
         />
         {/* ── Header ── */}
         <Header
@@ -145,14 +147,12 @@ const VerseDetailScreen = () => {
             layout={LinearTransition.springify()}
             style={styles.slokaCard}
           >
+            <View style={styles.slokaBaseBackground} />
             <LinearGradient
-              colors={[
-                theme.colors.surfaceContainer.highest,
-                theme.colors.surfaceContainer.medium,
-              ]}
+              colors={[theme.colors.primary, 'transparent']}
               start={{ x: 0, y: 0 }}
               end={{ x: 1, y: 1 }}
-              style={StyleSheet.absoluteFill}
+              style={styles.slokaAmbientGlow}
             />
             <LabelText
               size="md"
@@ -261,7 +261,7 @@ const VerseDetailScreen = () => {
           onPlay={handlePlay}
           onPause={pause}
           onResume={resume}
-          onSeek={(percent) => seekTo(percent, getActiveText())}
+          onSeek={percent => seekTo(percent, getActiveText())}
           onSpeedPress={() => setSpeedModalVisible(true)}
         />
 
@@ -297,37 +297,58 @@ const getStyles = (theme: AppTheme) =>
       flex: 1,
       paddingHorizontal: scale(20),
     },
+    baseBackground: {
+      ...StyleSheet.absoluteFill,
+      backgroundColor: theme.colors.surface,
+    },
+    ambientGlow: {
+      ...StyleSheet.absoluteFill,
+      opacity: 0.12,
+    },
+    slokaBaseBackground: {
+      ...StyleSheet.absoluteFill,
+      backgroundColor: theme.colors.surfaceContainer.highest,
+    },
+    slokaAmbientGlow: {
+      ...StyleSheet.absoluteFill,
+      opacity: 0.08,
+    },
 
     // ── Sloka card (always visible) ──
     slokaCard: {
-      backgroundColor: theme.colors.surfaceContainer.highest, // distinct premium background
-      borderRadius: moderateScale(20),
+      backgroundColor: theme.colors.surfaceContainer.highest,
+      borderRadius: moderateScale(24),
       marginBottom: verticalScale(16),
       borderWidth: 1,
-      borderColor: theme.colors.surfaceContainer.highest,
+      borderColor: theme.colors.outline,
+      borderTopWidth: 1.5,
+      borderTopColor: 'rgba(255, 255, 255, 0.12)',
       shadowColor: '#000',
-      shadowOffset: { width: 0, height: 6 },
-      shadowOpacity: 0.15,
-      shadowRadius: 10,
-      elevation: 6,
+      shadowOffset: { width: 0, height: 10 },
+      shadowOpacity: 0.3,
+      shadowRadius: 15,
+      elevation: 8,
       overflow: 'hidden',
-      paddingVertical: verticalScale(20),
+      paddingVertical: verticalScale(24),
       paddingHorizontal: scale(20),
     },
     slokaLabel: {
       fontSize: moderateScale(11),
-      fontWeight: '700',
+      fontWeight: '800',
       color: theme.colors.primary,
       textAlign: 'center',
-      letterSpacing: 2,
-      marginBottom: verticalScale(12),
+      letterSpacing: 2.5,
+      marginBottom: verticalScale(16),
+      textShadowColor: 'rgba(255, 165, 0, 0.3)',
+      textShadowOffset: { width: 0, height: 2 },
+      textShadowRadius: 4,
     },
     slokaText: {
       fontSize: moderateScale(20),
       fontWeight: 'bold',
       color: theme.colors.onSurface,
       textAlign: 'center',
-      lineHeight: moderateScale(28),
+      lineHeight: moderateScale(30),
     },
 
     // ── Transliteration card (sloka tab only) ──
@@ -337,11 +358,13 @@ const getStyles = (theme: AppTheme) =>
       marginBottom: verticalScale(16),
       borderWidth: 1,
       borderColor: theme.colors.outline,
+      borderTopWidth: 1.5,
+      borderTopColor: 'rgba(255, 255, 255, 0.08)',
       shadowColor: '#000',
-      shadowOffset: { width: 0, height: 4 },
-      shadowOpacity: 0.1,
-      shadowRadius: 6,
-      elevation: 3,
+      shadowOffset: { width: 0, height: 6 },
+      shadowOpacity: 0.2,
+      shadowRadius: 10,
+      elevation: 4,
       paddingVertical: verticalScale(20),
       paddingHorizontal: scale(20),
     },
@@ -355,11 +378,14 @@ const getStyles = (theme: AppTheme) =>
     // ── Section label ──
     sectionLabel: {
       fontSize: moderateScale(11),
-      fontWeight: '700',
+      fontWeight: '800',
       color: theme.colors.primary,
       textAlign: 'center',
-      letterSpacing: 2,
-      marginBottom: verticalScale(4),
+      letterSpacing: 2.5,
+      marginBottom: verticalScale(8),
+      textShadowColor: 'rgba(255, 165, 0, 0.2)',
+      textShadowOffset: { width: 0, height: 1 },
+      textShadowRadius: 3,
     },
 
     // ── Teleprompter card (meaning/purport tabs) ──
@@ -369,11 +395,13 @@ const getStyles = (theme: AppTheme) =>
       marginBottom: verticalScale(16),
       borderWidth: 1,
       borderColor: theme.colors.outline,
+      borderTopWidth: 1.5,
+      borderTopColor: 'rgba(255, 255, 255, 0.08)',
       shadowColor: '#000',
-      shadowOffset: { width: 0, height: 4 },
-      shadowOpacity: 0.1,
-      shadowRadius: 6,
-      elevation: 3,
+      shadowOffset: { width: 0, height: 6 },
+      shadowOpacity: 0.2,
+      shadowRadius: 10,
+      elevation: 4,
       paddingTop: verticalScale(20),
       overflow: 'hidden',
       flex: 1,
