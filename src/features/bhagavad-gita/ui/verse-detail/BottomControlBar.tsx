@@ -7,7 +7,10 @@ import {
   LayoutChangeEvent,
   GestureResponderEvent,
 } from 'react-native';
-import Animated, { useAnimatedStyle, withTiming } from 'react-native-reanimated';
+import Animated, {
+  useAnimatedStyle,
+  withTiming,
+} from 'react-native-reanimated';
 import {
   scale,
   verticalScale,
@@ -94,7 +97,9 @@ const BottomControlBar = ({
 
   const progressStyle = useAnimatedStyle(() => {
     return {
-      width: withTiming(`${activeProgress}%`, { duration: isDragging ? 50 : 150 }),
+      width: withTiming(`${activeProgress}%`, {
+        duration: isDragging ? 50 : 150,
+      }),
     };
   }, [activeProgress, isDragging]);
   const handlePlayPress = () => {
@@ -111,8 +116,8 @@ const BottomControlBar = ({
   return (
     <View style={styles.container}>
       {/* Progress Bar */}
-      <View 
-        style={styles.progressBarContainer} 
+      <View
+        style={styles.progressBarContainer}
         onLayout={handleLayout}
         onStartShouldSetResponder={() => true}
         onResponderGrant={handleDragStart}
@@ -137,7 +142,11 @@ const BottomControlBar = ({
           <BodyText size="md" colorVariant="onSurface" style={styles.speedText}>
             {rate.toFixed(1)}x
           </BodyText>
-          <LabelText size="md" colorVariant="secondary" style={styles.speedLabel}>
+          <LabelText
+            size="md"
+            colorVariant="secondary"
+            style={styles.speedLabel}
+          >
             Speed
           </LabelText>
         </TouchableOpacity>
@@ -145,7 +154,10 @@ const BottomControlBar = ({
         {/* Play / Pause button (large) */}
         <TouchableOpacity
           onPress={handlePlayPress}
-          style={[styles.playButton, isEngineError && styles.playButtonDisabled]}
+          style={[
+            styles.playButton,
+            isEngineError && styles.playButtonDisabled,
+          ]}
           activeOpacity={isInitializing ? 1 : 0.7}
         >
           {isInitializing ? (
