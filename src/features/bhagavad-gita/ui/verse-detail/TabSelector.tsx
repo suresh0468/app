@@ -88,7 +88,7 @@ const TabSelector = ({ activeTab, onTabChange }: TabSelectorProps) => {
           >
             <BodyText
               size="md"
-              colorVariant={isActive ? 'secondary' : 'onSurfaceVariant'}
+              colorVariant={isActive ? 'primary' : 'onSurfaceVariant'}
               style={[styles.tabText, isActive && styles.tabTextActive]}
             >
               {tab.label}
@@ -122,12 +122,12 @@ const getStyles = (theme: AppTheme) =>
       backgroundColor: theme.colors.surfaceContainer.highest,
       borderRadius: moderateScale(12),
       borderWidth: 1,
-      borderColor: theme.colors.outline,
-      shadowColor: '#000',
-      shadowOffset: { width: 0, height: 2 },
-      shadowOpacity: 0.25,
-      shadowRadius: 3,
-      elevation: 2,
+      borderColor: theme.colors.primary, // Orange active outline
+      shadowColor: theme.colors.primary, // Orange glow
+      shadowOffset: { width: 0, height: 0 },
+      shadowOpacity: 0.15,
+      shadowRadius: 6,
+      elevation: 4,
     },
     tab: {
       flex: 1,
@@ -142,6 +142,9 @@ const getStyles = (theme: AppTheme) =>
     },
     tabTextActive: {
       fontWeight: 'bold',
+      textShadowColor: 'rgba(255, 165, 0, 0.3)',
+      textShadowOffset: { width: 0, height: 1 },
+      textShadowRadius: 3,
     },
   });
 
