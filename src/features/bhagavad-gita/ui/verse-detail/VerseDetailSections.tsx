@@ -5,6 +5,7 @@ import { HighlightRange } from '../../model/useTts';
 import { StatusBarCover } from '@src/shared/ui/layout';
 import TtsPlayerBar, { TtsPlayerBarProps } from './TtsPlayerBar';
 import HighlightedText from './HighlightedText';
+import Icon from 'react-native-vector-icons/Ionicons';
 
 import { TitleText, BodyText, LabelText } from '@src/shared/ui/typography';
 import { useTheme } from '@src/shared/lib/theme';
@@ -33,7 +34,7 @@ export const Header = ({
     <StatusBarCover style={styles.statusBar} />
     <View style={styles.header}>
       <TouchableOpacity onPress={onBack} style={styles.backButton}>
-        <BodyText size="md" colorVariant="onSurface" style={styles.backIcon}>‹</BodyText>
+        <Icon name="arrow-back" size={moderateScale(24)} color={theme.colors.onSurface} />
       </TouchableOpacity>
       <TitleText size="md" colorVariant="primary" style={styles.headerTitle}>
         CH. {chapterNumber} {'>'} VERSE {verseNumber}

@@ -1,7 +1,9 @@
 import { useTheme } from '@src/shared/lib/theme';
 import { AppTheme } from '@src/shared/ui/theme';
 import React from 'react';
-import { View, StyleSheet, FlatList, ActivityIndicator } from 'react-native';
+import { View, StyleSheet, FlatList, ActivityIndicator, TouchableOpacity } from 'react-native';
+import { useNavigation } from '@react-navigation/native';
+import Icon from 'react-native-vector-icons/Ionicons';
 import { useListChaptersQuery, ChapterCard } from '@src/features/bhagavad-gita';
 import { verticalScale, moderateScale } from '@src/shared/lib/ui-scaling';
 import { StatusBarCover, NavBarCover } from '@src/shared/ui/layout';
@@ -10,6 +12,7 @@ import { TitleText, BodyText } from '@src/shared/ui/typography';
 const BhagavadGeethaScreen = () => {
   const { theme } = useTheme();
   const styles = getStyles(theme);
+  const navigation = useNavigation();
 
   const {
     data: chapters,
@@ -53,6 +56,9 @@ const BhagavadGeethaScreen = () => {
       <View style={styles.container}>
         <StatusBarCover style={styles.statusBar} />
         <View style={styles.topBar}>
+          <TouchableOpacity onPress={() => navigation.goBack()} style={styles.backButton}>
+            <Icon name="arrow-back" size={moderateScale(24)} color={theme.colors.onSurface} />
+          </TouchableOpacity>
           <TitleText
             size="lg"
             colorVariant="primary"
@@ -60,6 +66,7 @@ const BhagavadGeethaScreen = () => {
           >
             శ్రీమద్భగవద్గీత
           </TitleText>
+          <View style={styles.placeholder} />
         </View>
 
         <FlatList
@@ -90,13 +97,22 @@ const getStyles = (theme: AppTheme) =>
     },
     topBar: {
       height: verticalScale(56),
-      justifyContent: 'center',
+      flexDirection: 'row',
       alignItems: 'center',
       backgroundColor: theme.colors.surfaceContainer.medium, // Soft Beige
       borderBottomWidth: 1,
       borderBottomColor: theme.colors.outline, // Slate Blue
+      paddingHorizontal: moderateScale(16),
+    },
+    backButton: {
+      padding: moderateScale(4),
+    },
+    placeholder: {
+      width: moderateScale(32),
     },
     topBarTitle: {
+      flex: 1,
+      textAlign: 'center',
       fontSize: moderateScale(20),
       fontWeight: 'bold',
       color: theme.colors.primary, // Warm Ochre

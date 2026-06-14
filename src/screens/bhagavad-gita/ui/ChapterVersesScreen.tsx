@@ -10,6 +10,7 @@ import {
 } from 'react-native';
 import { useNavigation, useRoute, RouteProp } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import Icon from 'react-native-vector-icons/Ionicons';
 import {
   VerseCard,
   useListVersesByChapterQuery,
@@ -101,9 +102,7 @@ const ChapterVersesScreen = () => {
           onPress={() => navigation.goBack()}
           style={styles.backButton}
         >
-          <BodyText size="md" colorVariant="onSurface" style={styles.backArrow}>
-            ←
-          </BodyText>
+          <Icon name="arrow-back" size={moderateScale(24)} color={theme.colors.onSurface} />
         </TouchableOpacity>
         <TitleText
           size="md"
