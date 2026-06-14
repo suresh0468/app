@@ -70,6 +70,8 @@ const styles = StyleSheet.create({
   highlight: {
     backgroundColor: '#FFE082', // warm amber highlight
     color: '#3A2A00', // dark brown text for contrast on amber
+    borderWidth: 1,
+    borderColor: theme.colors.onSurface,
   },
   unread: {
     color: theme.colors.onSurface + '4D',

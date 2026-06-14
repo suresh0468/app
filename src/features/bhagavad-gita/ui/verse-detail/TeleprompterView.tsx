@@ -18,7 +18,11 @@ interface TeleprompterViewProps {
   highlightRange: HighlightRange | null;
 }
 
-import { Sentence, splitIntoSentences, getActiveSentenceIndex } from '../../lib';
+import {
+  Sentence,
+  splitIntoSentences,
+  getActiveSentenceIndex,
+} from '../../lib';
 
 /**
  * Renders a single sentence with optional word-by-word TTS highlight.

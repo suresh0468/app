@@ -1,5 +1,5 @@
 import React, { useState, useCallback } from 'react';
-import { View, StyleSheet, ScrollView } from 'react-native';
+import { View, StyleSheet } from 'react-native';
 import { useNavigation, useRoute, RouteProp } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import {
@@ -101,11 +101,7 @@ const VerseDetailScreen = () => {
       />
 
       {/* ── Content ── */}
-      <ScrollView
-        style={styles.scrollView}
-        contentContainerStyle={styles.scrollContent}
-        showsVerticalScrollIndicator={false}
-      >
+      <View style={styles.contentContainer}>
         {/* ── Sloka (always visible at top) ── */}
         <View style={styles.slokaCard}>
           <LabelText
@@ -191,7 +187,7 @@ const VerseDetailScreen = () => {
             />
           </View>
         )}
-      </ScrollView>
+      </View>
 
       {/* ── Tab Selector ── */}
       <TabSelector activeTab={activeTab} onTabChange={handleTabChange} />
@@ -228,12 +224,9 @@ const getStyles = (theme: AppTheme) =>
       backgroundColor: theme.colors.surface,
       gap: verticalScale(10),
     },
-    scrollView: {
+    contentContainer: {
       flex: 1,
-    },
-    scrollContent: {
       paddingHorizontal: scale(20),
-      flex: 1,
     },
 
     // ── Sloka card (always visible) ──
