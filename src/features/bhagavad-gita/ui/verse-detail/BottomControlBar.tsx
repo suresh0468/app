@@ -16,7 +16,7 @@ import { BodyText, LabelText } from '@src/shared/ui/typography';
 import { useTheme } from '@src/shared/lib/theme';
 import { AppTheme } from '@src/shared/ui/theme';
 // ── Types ──
-export interface BottomControlBarProps {
+interface BottomControlBarProps {
   status: TtsStatus;
   engineState: TtsEngineState;
   rate: number;

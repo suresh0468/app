@@ -33,5 +33,4 @@ const chaptersApi = apiSlice.injectEndpoints({
         {type: Tags.Chapters, id: id.toString()},
       ]})})});
 
-export const {useListChaptersQuery, useGetChapterQuery} = chaptersApi;
-export default chaptersApi;
+export const {useListChaptersQuery} = chaptersApi;

@@ -5,19 +5,14 @@
 export { default as ChapterCard } from './ui/ChapterCard';
 export { default as VerseCard } from './ui/VerseCard';
 export {
-  TtsPlayerBar,
   HighlightedText,
   SpeedControlModal,
   TeleprompterView,
   TabSelector,
   BottomControlBar,
   Header,
-  VerseDetailCard,
-  MeaningSection,
-  TransliterationSection,
-  PurportSection,
   EngineErrorBanner} from './ui/verse-detail';
-export type { TabKey, PlayerProps } from './ui/verse-detail';
+export type { TabKey } from './ui/verse-detail';
 
 // ── API & Model ──
 export { useListChaptersQuery } from './api/chaptersApi';

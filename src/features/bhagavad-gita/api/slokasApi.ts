@@ -23,4 +23,3 @@ const slokasApi = apiSlice.injectEndpoints({
       ]})})});
 
 export const {useListSlokasByChapterQuery, useGetSlokaQuery} = slokasApi;
-export default slokasApi;

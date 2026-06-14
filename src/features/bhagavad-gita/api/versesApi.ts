@@ -21,4 +21,3 @@ const versesApi = apiSlice.injectEndpoints({
       ]})})});
 
 export const {useListVersesByChapterQuery} = versesApi;
-export default versesApi;

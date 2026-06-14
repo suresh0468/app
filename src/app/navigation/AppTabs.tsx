@@ -6,7 +6,7 @@ import { HomeScreen } from '@src/screens/home';
 import { WallpaperScreen } from '@src/screens/wallpapers';
 import { RingtoneScreen } from '@src/screens/ringtones';
 
-export type AppTabsParamList = {
+type AppTabsParamList = {
   Home: undefined;
   Wallpapers: undefined;
   Ringtones: undefined;
