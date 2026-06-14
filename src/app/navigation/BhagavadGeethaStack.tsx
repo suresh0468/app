@@ -2,13 +2,13 @@ import React from 'react';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { Chapter, Verse } from '@src/features/bhagavad-gita';
 import {
-  BhagavadGeethaScreen,
+  ChaptersScreen,
   ChapterVersesScreen,
   VerseDetailScreen,
 } from '../../screens/bhagavad-gita';
 
 export type BhagavadGitaStackParamList = {
-  GhagavadGeethaMain: undefined;
+  ChaptersScreen: undefined;
   ChapterVerses: { chapter: Chapter };
   VerseDetail: { verse: Verse };
 };
@@ -19,8 +19,8 @@ const BhagavadGeethaNavigation = () => {
   return (
     <Stack.Navigator>
       <Stack.Screen
-        name="GhagavadGeethaMain"
-        component={BhagavadGeethaScreen}
+        name="ChaptersScreen"
+        component={ChaptersScreen}
         options={{
           headerShown: false,
         }}

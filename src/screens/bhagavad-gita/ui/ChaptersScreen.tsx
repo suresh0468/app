@@ -1,7 +1,13 @@
 import { useTheme } from '@src/shared/lib/theme';
 import { AppTheme } from '@src/shared/ui/theme';
 import React from 'react';
-import { View, StyleSheet, FlatList, ActivityIndicator, TouchableOpacity } from 'react-native';
+import {
+  View,
+  StyleSheet,
+  FlatList,
+  ActivityIndicator,
+  TouchableOpacity,
+} from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import Icon from 'react-native-vector-icons/Ionicons';
 import { useListChaptersQuery, ChapterCard } from '@src/features/bhagavad-gita';
@@ -9,7 +15,7 @@ import { verticalScale, moderateScale } from '@src/shared/lib/ui-scaling';
 import { StatusBarCover, NavBarCover } from '@src/shared/ui/layout';
 
 import { TitleText, BodyText } from '@src/shared/ui/typography';
-const BhagavadGeethaScreen = () => {
+const ChaptersScreen = () => {
   const { theme } = useTheme();
   const styles = getStyles(theme);
   const navigation = useNavigation();
@@ -56,8 +62,15 @@ const BhagavadGeethaScreen = () => {
       <View style={styles.container}>
         <StatusBarCover style={styles.statusBar} />
         <View style={styles.topBar}>
-          <TouchableOpacity onPress={() => navigation.goBack()} style={styles.backButton}>
-            <Icon name="arrow-back" size={moderateScale(24)} color={theme.colors.onSurface} />
+          <TouchableOpacity
+            onPress={() => navigation.goBack()}
+            style={styles.backButton}
+          >
+            <Icon
+              name="arrow-back"
+              size={moderateScale(24)}
+              color={theme.colors.onSurface}
+            />
           </TouchableOpacity>
           <TitleText
             size="lg"
@@ -135,4 +148,4 @@ const getStyles = (theme: AppTheme) =>
     },
   });
 
-export default BhagavadGeethaScreen;
+export default ChaptersScreen;
