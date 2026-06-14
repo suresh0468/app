@@ -333,15 +333,25 @@ const useTts = () => {
 
     Tts.stop();
 
-    // Reset tracking state for the new section.
-    currentTextRef.current = text;
-    resumeOffsetRef.current = 0;
-    lastCharIndexRef.current = 0;
-    resetHighlight();
+    // Reset tracking state only if text changed.
+    // If text is the same, we might be resuming from a user-seek offset.
+    if (currentTextRef.current !== text) {
+      currentTextRef.current = text;
+      resumeOffsetRef.current = 0;
+      lastCharIndexRef.current = 0;
+      resetHighlight();
+    }
 
     setCurrentId(id);
     setStatus('playing'); // optimistic; confirmed by tts-start event
-    Tts.speak(text);
+
+    const remainingText = currentTextRef.current.substring(resumeOffsetRef.current);
+    if (remainingText.trim()) {
+      Tts.speak(remainingText);
+    } else {
+      setStatus('idle');
+      setCurrentId(null);
+    }
   };
 
   /**
@@ -428,6 +438,39 @@ const useTts = () => {
     }
   };
 
+  /**
+   * seekTo — Jump to a specific percentage (0 to 100) of the text.
+   */
+  const seekTo = (percentage: number, fallbackText?: string) => {
+    if (!currentTextRef.current && fallbackText) {
+      currentTextRef.current = fallbackText;
+    }
+    
+    if (!currentTextRef.current) return;
+    
+    const boundedPercentage = Math.max(0, Math.min(100, percentage));
+    const totalLength = currentTextRef.current.length;
+    const newIndex = Math.floor(totalLength * (boundedPercentage / 100));
+
+    Tts.stop();
+    resumeOffsetRef.current = newIndex;
+    lastCharIndexRef.current = newIndex;
+
+    // Provide immediate visual feedback for the new position
+    setHighlightRange({ start: newIndex, end: newIndex });
+
+    if (statusRef.current === 'playing') {
+      const remainingText = currentTextRef.current.substring(newIndex);
+      if (remainingText.trim()) {
+        setStatus('playing');
+        Tts.speak(remainingText);
+      } else {
+        setStatus('idle');
+        setCurrentId(null);
+      }
+    }
+  };
+
   /** Increment rate by one step. */
   const incrementRate = () => setRate(rateRef.current + RATE_STEP);
 
@@ -470,7 +513,10 @@ const useTts = () => {
     /** Bump rate up by one step (0.05). */
     incrementRate,
     /** Bump rate down by one step (0.05). */
-    decrementRate};
+    decrementRate,
+    /** Seek to a specific percentage (0 to 100) of the text. */
+    seekTo,
+  };
 };
 
 export default useTts;

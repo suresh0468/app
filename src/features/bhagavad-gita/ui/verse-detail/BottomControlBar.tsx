@@ -1,10 +1,13 @@
-import React from 'react';
+import React, { useState } from 'react';
 import {
   View,
   StyleSheet,
   TouchableOpacity,
   ActivityIndicator,
+  LayoutChangeEvent,
+  GestureResponderEvent,
 } from 'react-native';
+import Animated, { useAnimatedStyle, withTiming } from 'react-native-reanimated';
 import {
   scale,
   verticalScale,
@@ -24,6 +27,8 @@ interface BottomControlBarProps {
   onPause: () => void;
   onResume: () => void;
   onSpeedPress: () => void;
+  progress?: number;
+  onSeek?: (percentage: number) => void;
 }
 
 /**
@@ -39,6 +44,8 @@ const BottomControlBar = ({
   onPause,
   onResume,
   onSpeedPress,
+  progress = 0,
+  onSeek,
 }: BottomControlBarProps) => {
   const { theme } = useTheme();
   const styles = getStyles(theme);
@@ -47,6 +54,49 @@ const BottomControlBar = ({
   const isPlaying = status === 'playing';
   const isPaused = status === 'paused';
 
+  const [barWidth, setBarWidth] = useState(0);
+  const [isDragging, setIsDragging] = useState(false);
+  const [dragProgress, setDragProgress] = useState(0);
+
+  const handleLayout = (e: LayoutChangeEvent) => {
+    setBarWidth(e.nativeEvent.layout.width);
+  };
+
+  const horizontalMargin = scale(24);
+
+  const getPercentage = (globalX: number) => {
+    if (barWidth === 0) return 0;
+    const localX = globalX - horizontalMargin;
+    return (localX / barWidth) * 100;
+  };
+
+  const handleDragStart = (e: GestureResponderEvent) => {
+    setIsDragging(true);
+    const percentage = getPercentage(e.nativeEvent.pageX);
+    setDragProgress(Math.max(0, Math.min(100, percentage)));
+  };
+
+  const handleDragMove = (e: GestureResponderEvent) => {
+    const percentage = getPercentage(e.nativeEvent.pageX);
+    setDragProgress(Math.max(0, Math.min(100, percentage)));
+  };
+
+  const handleDragEnd = (e: GestureResponderEvent) => {
+    setIsDragging(false);
+    if (barWidth > 0 && onSeek) {
+      const percentage = getPercentage(e.nativeEvent.pageX);
+      const bounded = Math.max(0, Math.min(100, percentage));
+      onSeek(bounded);
+    }
+  };
+
+  const activeProgress = isDragging ? dragProgress : progress;
+
+  const progressStyle = useAnimatedStyle(() => {
+    return {
+      width: withTiming(`${activeProgress}%`, { duration: isDragging ? 50 : 150 }),
+    };
+  }, [activeProgress, isDragging]);
   const handlePlayPress = () => {
     if (isInitializing) return;
     if (isPlaying) {
@@ -60,42 +110,61 @@ const BottomControlBar = ({
 
   return (
     <View style={styles.container}>
-      {/* Speed button */}
-      <TouchableOpacity
-        onPress={onSpeedPress}
-        style={styles.speedButton}
-        activeOpacity={0.7}
+      {/* Progress Bar */}
+      <View 
+        style={styles.progressBarContainer} 
+        onLayout={handleLayout}
+        onStartShouldSetResponder={() => true}
+        onResponderGrant={handleDragStart}
+        onResponderMove={handleDragMove}
+        onResponderRelease={handleDragEnd}
+        onResponderTerminate={handleDragEnd}
       >
-        <BodyText size="md" colorVariant="onSurface" style={styles.speedText}>
-          {rate.toFixed(1)}x
-        </BodyText>
-        <LabelText size="md" colorVariant="secondary" style={styles.speedLabel}>
-          Speed
-        </LabelText>
-      </TouchableOpacity>
+        <View style={styles.progressBarTrack} pointerEvents="none">
+          <Animated.View style={[styles.progressBarFill, progressStyle]}>
+            <View style={styles.progressThumb} />
+          </Animated.View>
+        </View>
+      </View>
 
-      {/* Play / Pause button (large) */}
-      <TouchableOpacity
-        onPress={handlePlayPress}
-        style={[styles.playButton, isEngineError && styles.playButtonDisabled]}
-        activeOpacity={isInitializing ? 1 : 0.7}
-      >
-        {isInitializing ? (
-          <ActivityIndicator size="small" color={theme.colors.onSurface} />
-        ) : isPlaying ? (
-          // ⏸ Pause icon
-          <View style={styles.pauseIconContainer}>
-            <View style={styles.pauseBar} />
-            <View style={styles.pauseBar} />
-          </View>
-        ) : (
-          // ▶ Play icon
-          <View style={styles.playIcon} />
-        )}
-      </TouchableOpacity>
+      <View style={styles.controlsRow}>
+        {/* Speed button */}
+        <TouchableOpacity
+          onPress={onSpeedPress}
+          style={styles.speedButton}
+          activeOpacity={0.7}
+        >
+          <BodyText size="md" colorVariant="onSurface" style={styles.speedText}>
+            {rate.toFixed(1)}x
+          </BodyText>
+          <LabelText size="md" colorVariant="secondary" style={styles.speedLabel}>
+            Speed
+          </LabelText>
+        </TouchableOpacity>
 
-      {/* Spacer to balance layout */}
-      <View style={styles.spacer} />
+        {/* Play / Pause button (large) */}
+        <TouchableOpacity
+          onPress={handlePlayPress}
+          style={[styles.playButton, isEngineError && styles.playButtonDisabled]}
+          activeOpacity={isInitializing ? 1 : 0.7}
+        >
+          {isInitializing ? (
+            <ActivityIndicator size="small" color={theme.colors.onSurface} />
+          ) : isPlaying ? (
+            // ⏸ Pause icon
+            <View style={styles.pauseIconContainer}>
+              <View style={styles.pauseBar} />
+              <View style={styles.pauseBar} />
+            </View>
+          ) : (
+            // ▶ Play icon
+            <View style={styles.playIcon} />
+          )}
+        </TouchableOpacity>
+
+        {/* Spacer to balance layout */}
+        <View style={styles.spacer} />
+      </View>
     </View>
   );
 };
@@ -104,14 +173,50 @@ const BottomControlBar = ({
 const getStyles = (theme: AppTheme) =>
   StyleSheet.create({
     container: {
+      backgroundColor: theme.colors.surface,
+      borderTopWidth: StyleSheet.hairlineWidth,
+      borderTopColor: theme.colors.outline,
+    },
+    progressBarContainer: {
+      height: verticalScale(20),
+      marginHorizontal: scale(24),
+      justifyContent: 'center',
+      backgroundColor: 'transparent',
+      marginTop: verticalScale(-10), // pull up slightly to overlap border visually
+    },
+    progressBarTrack: {
+      height: verticalScale(3),
+      width: '100%',
+      backgroundColor: theme.colors.surfaceContainer.medium,
+    },
+    progressBarFill: {
+      height: '100%',
+      backgroundColor: theme.colors.primary,
+      borderTopRightRadius: moderateScale(2),
+      borderBottomRightRadius: moderateScale(2),
+      overflow: 'visible', // Ensure thumb doesn't get clipped
+    },
+    progressThumb: {
+      position: 'absolute',
+      right: moderateScale(-7),
+      top: '50%',
+      marginTop: moderateScale(-7),
+      width: moderateScale(14),
+      height: moderateScale(14),
+      borderRadius: moderateScale(7),
+      backgroundColor: theme.colors.primary,
+      shadowColor: '#000',
+      shadowOffset: { width: 0, height: 2 },
+      shadowOpacity: 0.3,
+      shadowRadius: 3,
+      elevation: 4,
+    },
+    controlsRow: {
       flexDirection: 'row',
       alignItems: 'center',
       justifyContent: 'center',
       paddingVertical: verticalScale(12),
       paddingHorizontal: scale(24),
-      backgroundColor: theme.colors.surface,
-      borderTopWidth: StyleSheet.hairlineWidth,
-      borderTopColor: theme.colors.outline,
     },
     playButton: {
       width: moderateScale(56),

@@ -6,7 +6,6 @@ import {
   moderateScale,
 } from '@src/shared/lib/ui-scaling';
 import { HighlightRange } from '../../model/useTts';
-import { StatusBarCover } from '@src/shared/ui/layout';
 import TtsPlayerBar, { TtsPlayerBarProps } from './TtsPlayerBar';
 import HighlightedText from './HighlightedText';
 import Icon from 'react-native-vector-icons/Ionicons';
@@ -28,7 +27,6 @@ export const Header = ({ chapterNumber, onBack }: HeaderProps) => {
   const styles = getStyles(theme);
   return (
     <>
-      <StatusBarCover style={styles.statusBar} />
       <View style={styles.header}>
         <TouchableOpacity onPress={onBack} style={styles.backButton}>
           <Icon
@@ -204,18 +202,13 @@ export const PurportSection = ({
 // ── Styles ──
 const getStyles = (theme: AppTheme) =>
   StyleSheet.create({
-    // Status bar
-    statusBar: {
-      backgroundColor: theme.colors.surface,
-    },
-
     // Header
     header: {
       flexDirection: 'row',
       justifyContent: 'center',
       alignItems: 'center',
       paddingHorizontal: scale(16),
-      paddingVertical: verticalScale(5),
+      paddingVertical: verticalScale(15),
       backgroundColor: theme.colors.surface,
       borderBottomWidth: StyleSheet.hairlineWidth,
       borderBottomColor: theme.colors.outline,
