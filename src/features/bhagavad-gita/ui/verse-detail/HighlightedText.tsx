@@ -3,6 +3,7 @@ import { StyleSheet } from 'react-native';
 import { HighlightRange } from '../../model/useTts';
 
 import { BodyText } from '@src/shared/ui/typography';
+import { theme } from '@src/shared/ui/theme';
 // ── Types ──
 interface HighlightedTextProps {
   id: string;
@@ -23,10 +24,15 @@ const HighlightedText = ({
   currentId,
   highlightRange,
   style,
-  highlightStyle}: HighlightedTextProps) => {
+  highlightStyle,
+}: HighlightedTextProps) => {
   // Only highlight if this section is the active one and a range exists.
   if (!highlightRange || currentId !== id) {
-    return <BodyText size="md" colorVariant="onSurface" style={style}>{text}</BodyText>;
+    return (
+      <BodyText size="md" colorVariant="onSurface" style={style}>
+        {text}
+      </BodyText>
+    );
   }
 
   const { start, end } = highlightRange;
@@ -41,8 +47,20 @@ const HighlightedText = ({
   return (
     <BodyText size="md" colorVariant="onSurface" style={style}>
       {before}
-      <BodyText size="md" colorVariant="onSurface" style={[style, styles.highlight, highlightStyle]}>{word}</BodyText>
-      <BodyText size="md" colorVariant="onSurface" style={[style, styles.unread]}>{after}</BodyText>
+      <BodyText
+        size="md"
+        colorVariant="onSurface"
+        style={[style, styles.highlight, highlightStyle]}
+      >
+        {word}
+      </BodyText>
+      <BodyText
+        size="md"
+        colorVariant="onSurface"
+        style={[style, styles.unread]}
+      >
+        {after}
+      </BodyText>
     </BodyText>
   );
 };
@@ -52,8 +70,10 @@ const styles = StyleSheet.create({
   highlight: {
     backgroundColor: '#FFE082', // warm amber highlight
     color: '#3A2A00', // dark brown text for contrast on amber
-    borderRadius: 3},
+  },
   unread: {
-    color: '#3A2A004D'}});
+    color: theme.colors.onSurface + '4D',
+  },
+});
 
 export default HighlightedText;

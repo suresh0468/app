@@ -11,5 +11,5 @@ export {
   MeaningSection,
   TransliterationSection,
   PurportSection,
-  EngineErrorBanner} from './VerseDetailSections';
+  } from './VerseDetailSections';
 export type { PlayerProps } from './VerseDetailSections';

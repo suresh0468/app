@@ -11,7 +11,6 @@ import {
   Verse,
   useTts,
   Header,
-  EngineErrorBanner,
   SpeedControlModal,
   HighlightedText,
   TeleprompterView,
@@ -59,7 +58,6 @@ const VerseDetailScreen = () => {
   const {
     engineState,
     engineError,
-    retryInit,
     currentId,
     status,
     highlightRange,
@@ -72,6 +70,10 @@ const VerseDetailScreen = () => {
     incrementRate,
     decrementRate,
   } = useTts();
+
+  if (engineError) {
+    console.error('TTS Engine Error:', engineError);
+  }
 
   // When switching tabs, stop any ongoing TTS.
   const handleTabChange = useCallback(
@@ -95,10 +97,7 @@ const VerseDetailScreen = () => {
       {/* ── Header ── */}
       <Header
         chapterNumber={verse.chapterNumber}
-        verseNumber={verse.verseNumber}
-        rate={rate}
         onBack={() => navigation.goBack()}
-        onSpeedPress={() => setSpeedModalVisible(true)}
       />
 
       {/* ── Content ── */}
@@ -107,10 +106,6 @@ const VerseDetailScreen = () => {
         contentContainerStyle={styles.scrollContent}
         showsVerticalScrollIndicator={false}
       >
-        {engineState === 'error' && engineError && (
-          <EngineErrorBanner error={engineError} onRetry={retryInit} />
-        )}
-
         {/* ── Sloka (always visible at top) ── */}
         <View style={styles.slokaCard}>
           <LabelText
@@ -231,6 +226,7 @@ const getStyles = (theme: AppTheme) =>
     container: {
       flex: 1,
       backgroundColor: theme.colors.surface,
+      gap: verticalScale(10),
     },
     scrollView: {
       flex: 1,

@@ -11,7 +11,7 @@ export {
   TabSelector,
   BottomControlBar,
   Header,
-  EngineErrorBanner} from './ui/verse-detail';
+  } from './ui/verse-detail';
 export type { TabKey } from './ui/verse-detail';
 
 // ── API & Model ──
