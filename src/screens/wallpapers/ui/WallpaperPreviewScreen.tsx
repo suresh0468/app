@@ -1,7 +1,7 @@
+import { useTheme } from '@src/shared/lib/theme';
+import { AppTheme } from '@src/shared/ui/theme';
 import React, { useCallback, useMemo, useRef, useState } from 'react';
-import {
-  View,
-  Text,
+import { View,
   StyleSheet,
   Image,
   Dimensions,
@@ -12,31 +12,23 @@ import {
   Animated,
   PanResponder,
   type GestureResponderEvent,
-  type PanResponderGestureState,
-  type ImageSourcePropType,
-} from 'react-native';
+  type PanResponderGestureState } from 'react-native';
 import {
   useRoute,
   useNavigation,
-  type RouteProp,
-} from '@react-navigation/native';
-import {
-  WallpaperModule,
-  type WallpaperTarget,
-} from '@src/shared/lib/native';
+  type RouteProp} from '@react-navigation/native';
+import { WallpaperModule, type WallpaperTarget } from '@src/shared/lib/native';
 import { moderateScale } from '@src/shared/lib/ui-scaling';
 import Icon from 'react-native-vector-icons/Ionicons';
 
 // ─── Types ────────────────────────────────────────────────────────────────────
+import { MainStackParamList } from '@src/app/navigation/MainStackNavigator';
 
-type WallpaperPreviewParams = {
-  WallpaperPreview: {
-    title: string;
-    source: ImageSourcePropType;
-  };
-};
-
-type PreviewRouteProp = RouteProp<WallpaperPreviewParams, 'WallpaperPreview'>;
+import { TitleText, BodyText } from '@src/shared/ui/typography';
+type PreviewRouteProp = RouteProp<
+  MainStackParamList,
+  'WallpaperPreview'
+>;
 
 // ─── Constants ────────────────────────────────────────────────────────────────
 
@@ -64,6 +56,9 @@ function clamp(value: number, min: number, max: number): number {
 // ─── Component ────────────────────────────────────────────────────────────────
 
 const WallpaperPreviewScreen = () => {
+  const { theme } = useTheme();
+  const styles = getStyles(theme);
+
   const route = useRoute<PreviewRouteProp>();
   const navigation = useNavigation<any>();
 
@@ -124,8 +119,7 @@ const WallpaperPreviewScreen = () => {
       const { maxX, maxY } = getMaxTranslate(currentScale);
       return {
         x: clamp(x, -maxX, maxX),
-        y: clamp(y, -maxY, maxY),
-      };
+        y: clamp(y, -maxY, maxY)};
     },
     [getMaxTranslate],
   );
@@ -209,12 +203,10 @@ const WallpaperPreviewScreen = () => {
                 Animated.spring(scale, { toValue: 1, useNativeDriver: true }),
                 Animated.spring(translateX, {
                   toValue: clamped.x,
-                  useNativeDriver: true,
-                }),
+                  useNativeDriver: true}),
                 Animated.spring(translateY, {
                   toValue: clamped.y,
-                  useNativeDriver: true,
-                }),
+                  useNativeDriver: true}),
               ]).start();
             }
           } else {
@@ -227,8 +219,7 @@ const WallpaperPreviewScreen = () => {
             translateXRef.current = clamped.x;
             translateYRef.current = clamped.y;
           }
-        },
-      }),
+        }}),
     [scale, translateX, translateY, clampTranslation],
   );
 
@@ -271,8 +262,7 @@ const WallpaperPreviewScreen = () => {
       x: Math.max(0, Math.round(cropX)),
       y: Math.max(0, Math.round(cropY)),
       width: Math.round(cropW),
-      height: Math.round(cropH),
-    };
+      height: Math.round(cropH)};
   }, [displaySize, imageSize]);
 
   // ─── Set wallpaper ───────────────────────────────────────────────────────
@@ -336,8 +326,7 @@ const WallpaperPreviewScreen = () => {
         style={[
           styles.imageContainer,
           {
-            transform: [{ translateX }, { translateY }, { scale }],
-          },
+            transform: [{ translateX }, { translateY }, { scale }]},
         ]}
         {...panResponder.panHandlers}
       >
@@ -345,8 +334,7 @@ const WallpaperPreviewScreen = () => {
           source={source}
           style={{
             width: displaySize.width,
-            height: displaySize.height,
-          }}
+            height: displaySize.height}}
           resizeMode="cover"
           onLoad={handleImageLoad}
         />
@@ -359,26 +347,26 @@ const WallpaperPreviewScreen = () => {
           onPress={() => navigation.goBack()}
           activeOpacity={0.7}
         >
-          <Icon name="arrow-back" size={moderateScale(24)} color="#FFFFFF" />
+          <Icon name="arrow-back" size={moderateScale(24)} color={theme.colors.onSurface} />
         </TouchableOpacity>
 
-        <Text style={styles.title} numberOfLines={1}>
+        <TitleText size="md" colorVariant="primary" style={styles.title} numberOfLines={1}>
           {title}
-        </Text>
+        </TitleText>
 
         <TouchableOpacity
           style={styles.topButton}
           onPress={handleReset}
           activeOpacity={0.7}
         >
-          <Icon name="refresh" size={moderateScale(22)} color="#FFFFFF" />
+          <Icon name="refresh" size={moderateScale(22)} color={theme.colors.onSurface} />
         </TouchableOpacity>
       </View>
 
       {/* Hint text */}
       {imageLoaded && (
         <View style={styles.hintContainer}>
-          <Text style={styles.hintText}>Pinch to zoom • Drag to adjust</Text>
+          <BodyText size="md" colorVariant="onSurface" style={styles.hintText}>Pinch to zoom • Drag to adjust</BodyText>
         </View>
       )}
 
@@ -391,16 +379,16 @@ const WallpaperPreviewScreen = () => {
           disabled={isSetting}
         >
           {isSetting ? (
-            <ActivityIndicator size="small" color="#FFFFFF" />
+            <ActivityIndicator size="small" color={theme.colors.onSurface} />
           ) : (
             <>
               <Icon
                 name="checkmark-circle"
                 size={moderateScale(22)}
-                color="#FFFFFF"
+                color={theme.colors.onSurface}
                 style={styles.setButtonIcon}
               />
-              <Text style={styles.setButtonText}>Set Wallpaper</Text>
+              <BodyText size="md" colorVariant="onSurface" style={styles.setButtonText}>Set Wallpaper</BodyText>
             </>
           )}
         </TouchableOpacity>
@@ -411,10 +399,10 @@ const WallpaperPreviewScreen = () => {
 
 // ─── Styles ───────────────────────────────────────────────────────────────────
 
-const styles = StyleSheet.create({
+const getStyles = (theme: AppTheme) => StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#4A4A4A', // Charcoal
+    backgroundColor: theme.colors.surface, // Charcoal
   },
   imageContainer: {
     position: 'absolute',
@@ -423,8 +411,7 @@ const styles = StyleSheet.create({
     right: 0,
     bottom: 0,
     justifyContent: 'center',
-    alignItems: 'center',
-  },
+    alignItems: 'center'},
   topBar: {
     position: 'absolute',
     top: 0,
@@ -436,24 +423,21 @@ const styles = StyleSheet.create({
     paddingTop: moderateScale(44), // safe area estimate
     paddingHorizontal: moderateScale(8),
     paddingBottom: moderateScale(12),
-    backgroundColor: 'rgba(0, 0, 0, 0.35)',
-  },
+    backgroundColor: 'rgba(0, 0, 0, 0.35)'},
   topButton: {
     width: moderateScale(44),
     height: moderateScale(44),
     borderRadius: moderateScale(22),
     backgroundColor: 'rgba(255, 255, 255, 0.15)',
     justifyContent: 'center',
-    alignItems: 'center',
-  },
+    alignItems: 'center'},
   title: {
     flex: 1,
     textAlign: 'center',
     fontSize: moderateScale(18),
     fontWeight: '700',
-    color: '#FFFFFF',
-    marginHorizontal: moderateScale(8),
-  },
+    color: theme.colors.onSurface,
+    marginHorizontal: moderateScale(8)},
   hintContainer: {
     position: 'absolute',
     top: moderateScale(110),
@@ -461,13 +445,11 @@ const styles = StyleSheet.create({
     backgroundColor: 'rgba(0, 0, 0, 0.5)',
     paddingHorizontal: moderateScale(16),
     paddingVertical: moderateScale(8),
-    borderRadius: moderateScale(20),
-  },
+    borderRadius: moderateScale(20)},
   hintText: {
     color: 'rgba(255, 255, 255, 0.8)',
     fontSize: moderateScale(13),
-    fontWeight: '500',
-  },
+    fontWeight: '500'},
   bottomBar: {
     position: 'absolute',
     bottom: 0,
@@ -476,33 +458,27 @@ const styles = StyleSheet.create({
     paddingHorizontal: moderateScale(24),
     paddingBottom: moderateScale(36),
     paddingTop: moderateScale(16),
-    backgroundColor: 'rgba(0, 0, 0, 0.4)',
-  },
+    backgroundColor: 'rgba(0, 0, 0, 0.4)'},
   setButton: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: '#B8860B', // Warm Ochre
+    backgroundColor: theme.colors.primary, // Warm Ochre
     paddingVertical: moderateScale(14),
     borderRadius: moderateScale(14),
     elevation: 4,
-    shadowColor: '#B8860B',
+    shadowColor: theme.colors.primary,
     shadowOffset: { width: 0, height: 4 },
     shadowOpacity: 0.4,
-    shadowRadius: 8,
-  },
+    shadowRadius: 8},
   setButtonDisabled: {
-    opacity: 0.6,
-  },
+    opacity: 0.6},
   setButtonIcon: {
-    marginRight: moderateScale(8),
-  },
+    marginRight: moderateScale(8)},
   setButtonText: {
-    color: '#FFFFFF',
+    color: theme.colors.onSurface,
     fontSize: moderateScale(17),
     fontWeight: '700',
-    letterSpacing: 0.3,
-  },
-});
+    letterSpacing: 0.3}});
 
 export default WallpaperPreviewScreen;

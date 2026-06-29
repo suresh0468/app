@@ -4,7 +4,15 @@
 // ── UI Components ──
 export { default as ChapterCard } from './ui/ChapterCard';
 export { default as VerseCard } from './ui/VerseCard';
-export * from './ui/verse-detail';
+export {
+  HighlightedText,
+  SpeedControlModal,
+  TeleprompterView,
+  TabSelector,
+  BottomControlBar,
+  Header,
+  } from './ui/verse-detail';
+export type { TabKey } from './ui/verse-detail';
 
 // ── API & Model ──
 export { useListChaptersQuery } from './api/chaptersApi';

@@ -1,16 +1,20 @@
+import { useTheme } from '@src/shared/lib/theme';
+import { AppTheme } from '@src/shared/ui/theme';
 import React from 'react';
-import {
-  View,
-  Text,
-  StyleSheet,
-  TouchableOpacity,
-  ScrollView,
-} from 'react-native';
+import { View, StyleSheet, TouchableOpacity, ScrollView } from 'react-native';
 import { StatusBarCover } from '@src/shared/ui/layout';
-import { moderateScale, scale, verticalScale } from '@src/shared/lib/ui-scaling';
+import {
+  moderateScale,
+  scale,
+  verticalScale,
+} from '@src/shared/lib/ui-scaling';
 import { useNavigation } from '@react-navigation/native';
 
+import { TitleText } from '@src/shared/ui/typography';
 const HomeScreen = () => {
+  const { theme } = useTheme();
+  const styles = getStyles(theme);
+
   const navigation = useNavigation<any>();
 
   const features = [
@@ -33,7 +37,9 @@ const HomeScreen = () => {
     <View style={styles.container}>
       <StatusBarCover style={styles.statusBar} />
       <View style={styles.topBar}>
-        <Text style={styles.topBarTitle}>Home</Text>
+        <TitleText size="lg" colorVariant="primary" style={styles.topBarTitle}>
+          Home
+        </TitleText>
       </View>
 
       <ScrollView contentContainerStyle={styles.scrollContent}>
@@ -47,8 +53,20 @@ const HomeScreen = () => {
           >
             <View style={styles.cardContent}>
               <View style={styles.textContainer}>
-                <Text style={styles.cardTitle}>{item.title}</Text>
-                <Text style={styles.cardSubtitle}>{item.subtitle}</Text>
+                <TitleText
+                  size="md"
+                  colorVariant="primary"
+                  style={styles.cardTitle}
+                >
+                  {item.title}
+                </TitleText>
+                <TitleText
+                  size="md"
+                  colorVariant="primary"
+                  style={styles.cardSubtitle}
+                >
+                  {item.subtitle}
+                </TitleText>
               </View>
             </View>
           </TouchableOpacity>
@@ -58,68 +76,69 @@ const HomeScreen = () => {
   );
 };
 
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: '#E8E5DF', // Soft Greige
-  },
-  statusBar: {
-    backgroundColor: '#D8D2C2', // Soft Beige
-  },
-  topBar: {
-    height: verticalScale(56),
-    justifyContent: 'center',
-    alignItems: 'center',
-    backgroundColor: '#D8D2C2', // Soft Beige
-    borderBottomWidth: 1,
-    borderBottomColor: '#94A1C2', // Slate Blue
-  },
-  topBarTitle: {
-    fontSize: moderateScale(20),
-    fontWeight: 'bold',
-    color: '#B8860B', // Warm Ochre
-  },
-  scrollContent: {
-    padding: moderateScale(16),
-  },
-  card: {
-    backgroundColor: '#D8D2C2', // Soft Beige
-    borderRadius: moderateScale(12),
-    marginBottom: verticalScale(16),
-    padding: moderateScale(16),
-    shadowColor: '#4A4A4A', // Charcoal
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.1,
-    shadowRadius: 4,
-    elevation: 3,
-  },
-  disabledCard: {
-    opacity: 0.6,
-  },
-  cardContent: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-  },
-  textContainer: {
-    flex: 1,
-  },
-  cardTitle: {
-    fontSize: moderateScale(18),
-    fontWeight: 'bold',
-    color: '#4A4A4A', // Charcoal
-  },
-  cardSubtitle: {
-    fontSize: moderateScale(14),
-    color: '#B8860B', // Warm Ochre
-    marginTop: verticalScale(4),
-  },
-  cardImage: {
-    width: scale(60),
-    height: scale(60),
-    borderRadius: moderateScale(8),
-    marginLeft: scale(16),
-  },
-});
+const getStyles = (theme: AppTheme) =>
+  StyleSheet.create({
+    container: {
+      flex: 1,
+      backgroundColor: theme.colors.surface, // Soft Greige
+    },
+    statusBar: {
+      backgroundColor: theme.colors.surface, // Soft Beige
+    },
+    topBar: {
+      height: verticalScale(56),
+      justifyContent: 'center',
+      alignItems: 'center',
+      backgroundColor: theme.colors.surface, // Soft Beige
+      borderBottomWidth: 1,
+      borderBottomColor: theme.colors.surface, // Slate Blue
+    },
+    topBarTitle: {
+      fontSize: moderateScale(20),
+      fontWeight: 'bold',
+      color: theme.colors.primary, // Warm Ochre
+    },
+    scrollContent: {
+      padding: moderateScale(16),
+    },
+    card: {
+      backgroundColor: theme.colors.surface, // Soft Beige
+      borderRadius: moderateScale(12),
+      marginBottom: verticalScale(16),
+      padding: moderateScale(16),
+      shadowColor: theme.colors.onSurface, // Charcoal
+      shadowOffset: { width: 0, height: 2 },
+      shadowOpacity: 0.1,
+      shadowRadius: 4,
+      elevation: 3,
+    },
+    disabledCard: {
+      opacity: 0.6,
+    },
+    cardContent: {
+      flexDirection: 'row',
+      justifyContent: 'space-between',
+      alignItems: 'center',
+    },
+    textContainer: {
+      flex: 1,
+    },
+    cardTitle: {
+      fontSize: moderateScale(18),
+      fontWeight: 'bold',
+      color: theme.colors.onSurface, // Charcoal
+    },
+    cardSubtitle: {
+      fontSize: moderateScale(14),
+      color: theme.colors.primary, // Warm Ochre
+      marginTop: verticalScale(4),
+    },
+    cardImage: {
+      width: scale(60),
+      height: scale(60),
+      borderRadius: moderateScale(8),
+      marginLeft: scale(16),
+    },
+  });
 
 export default HomeScreen;

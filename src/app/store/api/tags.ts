@@ -8,6 +8,5 @@ export const Tags = {
 } as const;
 
 // Create a type from the object values
-export type TagType = (typeof Tags)[keyof typeof Tags];
 
 

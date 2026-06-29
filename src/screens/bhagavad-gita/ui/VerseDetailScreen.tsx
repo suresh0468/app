@@ -1,107 +1,194 @@
-import React, { useState } from 'react';
-import { View, StyleSheet, ScrollView } from 'react-native';
+import React, { useState, useCallback } from 'react';
+import { View, StyleSheet, Image } from 'react-native';
+import LinearGradient from 'react-native-linear-gradient';
 import { useNavigation, useRoute, RouteProp } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
-import { scale, verticalScale } from '@src/shared/lib/ui-scaling';
+import {
+  scale,
+  verticalScale,
+  moderateScale,
+} from '@src/shared/lib/ui-scaling';
 import {
   Verse,
   useTts,
-  COLORS,
   Header,
-  VerseDetailCard,
-  MeaningSection,
-  TransliterationSection,
-  PurportSection,
-  EngineErrorBanner,
   SpeedControlModal,
+  HighlightedText,
+  TeleprompterView,
+  TabSelector,
+  BottomControlBar,
 } from '@src/features/bhagavad-gita';
+import type { TabKey } from '@src/features/bhagavad-gita';
 
-type RootStackParamList = {
-  VerseDetail: { verse: Verse };
+import { BhagavadGitaStackParamList } from '@src/app/navigation/BhagavadGeethaStack';
+
+import { useTheme } from '@src/shared/lib/theme';
+import { AppTheme } from '@src/shared/ui/theme';
+import { StatusBarCover } from '@src/shared/ui/layout';
+
+type NavigationProp = NativeStackNavigationProp<BhagavadGitaStackParamList>;
+type VerseDetailRouteProp = RouteProp<
+  BhagavadGitaStackParamList,
+  'VerseDetail'
+>;
+
+/**
+ * Maps each tab to the TTS id + text that should be spoken for it.
+ */
+const getTtsConfig = (tab: TabKey, verse: Verse) => {
+  switch (tab) {
+    case 'sloka':
+      return { id: 'verse', text: verse.text };
+    case 'meaning':
+      return { id: 'meaning', text: verse.meaning };
+    case 'purport':
+      return { id: 'purport', text: verse.explanation };
+  }
 };
 
-type NavigationProp = NativeStackNavigationProp<RootStackParamList>;
-type VerseDetailRouteProp = RouteProp<RootStackParamList, 'VerseDetail'>;
+const imgSource =
+  'https://wsrv.nl/?url=blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEj7WYxlv_ZlFD09jw7JS4GnRQsZjWpWlTI5T-XLT5HjVsLL_Vt1hBgwGuU5FlPVWxT8cwKt6nwckdHtIgWjRjlmLTvVur-LvhPNkd8QFXtdhT52UB2Iox4SZO6ZD1gbJewbewU6oMMSJiDkKuE5ho-5lKvRR_T5Ufw-kCxdjyKI2iNPuo_X4lIR_ZFzIr8/s800/bhagavadgita-6.jpg';
 
 const VerseDetailScreen = () => {
   const navigation = useNavigation<NavigationProp>();
   const route = useRoute<VerseDetailRouteProp>();
   const { verse } = route.params;
+  const { theme } = useTheme();
+  const styles = getStyles(theme);
+
+  const [activeTab, setActiveTab] = useState<TabKey>('sloka');
   const [speedModalVisible, setSpeedModalVisible] = useState(false);
 
   const {
     engineState,
     engineError,
-    retryInit,
     currentId,
     status,
     highlightRange,
     play,
     pause,
     resume,
+    stop,
     rate,
     setRate,
     incrementRate,
     decrementRate,
+    seekTo,
   } = useTts();
 
-  const playerProps = {
-    currentId,
-    status,
-    engineState,
-    onPlay: play,
-    onPause: pause,
-    onResume: resume,
+  if (engineError) {
+    console.error('TTS Engine Error:', engineError);
+  }
+
+  const handleTabChange = useCallback(
+    (tab: TabKey) => {
+      if (tab !== activeTab) {
+        stop();
+        setActiveTab(tab);
+      }
+    },
+    [activeTab, stop],
+  );
+
+  const handlePlay = useCallback(() => {
+    const config = getTtsConfig(activeTab, verse);
+    play(config.id, config.text);
+  }, [activeTab, verse, play]);
+
+  // Calculate reading progress percentage
+  const getActiveText = () => {
+    switch (activeTab) {
+      case 'sloka':
+        return verse.text || '';
+      case 'meaning':
+        return verse.meaning || '';
+      case 'purport':
+        return verse.explanation || '';
+      default:
+        return '';
+    }
   };
+
+  const activeTextLength = getActiveText().length || 1;
+  const progress = !highlightRange
+    ? 0
+    : Math.min((highlightRange.end / activeTextLength) * 100, 100);
 
   return (
     <View style={styles.container}>
-      <Header
-        chapterNumber={verse.chapterNumber}
-        verseNumber={verse.verseNumber}
-        rate={rate}
-        onBack={() => navigation.goBack()}
-        onSpeedPress={() => setSpeedModalVisible(true)}
-      />
+      <View style={styles.imageWrapper}>
+        <Image
+          source={{
+            uri: imgSource,
+          }}
+          style={styles.topImage}
+        />
+        <LinearGradient
+          colors={['transparent', theme.colors.surface]}
+          style={styles.gradient}
+          locations={[0.2, 1]}
+        />
+      </View>
 
-      <ScrollView
-        style={styles.scrollView}
-        contentContainerStyle={styles.scrollContent}
-        showsVerticalScrollIndicator={false}
-      >
-        {engineState === 'error' && engineError && (
-          <EngineErrorBanner error={engineError} onRetry={retryInit} />
+      <View style={styles.headerContainer}>
+        <StatusBarCover style={styles.statusBar} />
+        <Header
+          chapterNumber={verse.chapterNumber}
+          onBack={() => navigation.goBack()}
+        />
+      </View>
+
+      <View style={styles.contentContainer}>
+        {activeTab === 'sloka' && (
+          <View style={styles.tabContent}>
+            <HighlightedText
+              id="verse"
+              text={verse.text}
+              currentId={currentId}
+              highlightRange={highlightRange}
+              style={styles.slokaText}
+            />
+          </View>
         )}
 
-        <VerseDetailCard
-          text={verse.text}
-          currentId={currentId}
-          highlightRange={highlightRange}
-          playerProps={playerProps}
-        />
-
-        {!!verse.transliteration && (
-          <TransliterationSection
-            transliteration={verse.transliteration}
-            currentId={currentId}
-            highlightRange={highlightRange}
-          />
+        {activeTab === 'meaning' && (
+          <View style={styles.tabContent}>
+            <TeleprompterView
+              text={verse.meaning}
+              currentId={currentId}
+              activeId="meaning"
+              highlightRange={highlightRange}
+            />
+          </View>
         )}
 
-        <MeaningSection
-          meaning={verse.meaning}
-          currentId={currentId}
-          highlightRange={highlightRange}
-          playerProps={playerProps}
-        />
+        {activeTab === 'purport' && (
+          <View style={styles.tabContent}>
+            <TeleprompterView
+              text={verse.explanation}
+              currentId={currentId}
+              activeId="purport"
+              highlightRange={highlightRange}
+            />
+          </View>
+        )}
+      </View>
 
-        <PurportSection
-          explanation={verse.explanation}
-          currentId={currentId}
-          highlightRange={highlightRange}
-          playerProps={playerProps}
+      <View style={styles.bottomSection}>
+        <TabSelector activeTab={activeTab} onTabChange={handleTabChange} />
+
+        <BottomControlBar
+          status={status}
+          engineState={engineState}
+          rate={rate}
+          progress={progress}
+          onPlay={handlePlay}
+          onPause={pause}
+          onResume={resume}
+          onSeek={percent => seekTo(percent, getActiveText())}
+          onSpeedPress={() => setSpeedModalVisible(true)}
         />
-      </ScrollView>
+      </View>
 
       <SpeedControlModal
         visible={speedModalVisible}
@@ -115,20 +202,65 @@ const VerseDetailScreen = () => {
   );
 };
 
-// ── Styles (screen-level layout only) ──
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: COLORS.backgroundPrimary,
-  },
-  scrollView: {
-    flex: 1,
-  },
-  scrollContent: {
-    paddingHorizontal: scale(20),
-    paddingBottom: verticalScale(10),
-    paddingTop: verticalScale(20),
-  },
-});
+// ── Styles ──
+const getStyles = (theme: AppTheme) =>
+  StyleSheet.create({
+    container: {
+      flex: 1,
+      backgroundColor: theme.colors.surface,
+    },
+    imageWrapper: {
+      height: '45%',
+    },
+    topImage: {
+      flex: 1,
+      width: '100%',
+      resizeMode: 'cover',
+    },
+    gradient: {
+      position: 'absolute',
+      bottom: 0,
+      left: 0,
+      right: 0,
+      height: verticalScale(200),
+    },
+    headerContainer: {
+      position: 'absolute',
+      top: 0,
+      left: 0,
+      right: 0,
+      zIndex: 10,
+    },
+    statusBar: {
+      backgroundColor: 'transparent',
+    },
+    contentContainer: {
+      flex: 1,
+      paddingHorizontal: scale(20),
+      marginBottom: verticalScale(20),
+    },
+    tabContent: {
+      flex: 1,
+      justifyContent: 'center',
+      alignItems: 'center',
+    },
+    bottomSection: {
+      gap: verticalScale(5),
+    },
+    sectionLabel: {
+      fontSize: moderateScale(11),
+      fontWeight: '800',
+      textAlign: 'center',
+      letterSpacing: 2.5,
+      marginBottom: verticalScale(32),
+    },
+    slokaText: {
+      fontSize: moderateScale(22),
+      fontWeight: 'bold',
+      color: theme.colors.onSurface,
+      textAlign: 'center',
+      lineHeight: moderateScale(34),
+    },
+  });
 
 export default VerseDetailScreen;

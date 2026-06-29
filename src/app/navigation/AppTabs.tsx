@@ -6,7 +6,13 @@ import { HomeScreen } from '@src/screens/home';
 import { WallpaperScreen } from '@src/screens/wallpapers';
 import { RingtoneScreen } from '@src/screens/ringtones';
 
-const Tab = createBottomTabNavigator();
+type AppTabsParamList = {
+  Home: undefined;
+  Wallpapers: undefined;
+  Ringtones: undefined;
+};
+
+const Tab = createBottomTabNavigator<AppTabsParamList>();
 
 const HomeIcon = ({ color, size }: { color: string; size: number }) => (
   <Icon name="home" color={color} size={size} />
@@ -24,12 +30,12 @@ const AppTabs = () => {
   return (
     <Tab.Navigator
       screenOptions={{
-        tabBarActiveTintColor: '#E67E22',
-        tabBarInactiveTintColor: '#95A5A6',
+        tabBarActiveTintColor: '#212121',
+        tabBarInactiveTintColor: '#A9A9A9',
         tabBarStyle: {
-          backgroundColor: '#FFFFFF',
+          backgroundColor: '#F5F5F5',
           borderTopWidth: 1,
-          borderTopColor: '#F0F0F0',
+          borderTopColor: '#E0E0E0',
           height: moderateScale(60),
           paddingBottom: moderateScale(10),
           paddingTop: moderateScale(5),

@@ -15,14 +15,9 @@ const versesApi = apiSlice.injectEndpoints({
           text: item.sloka,
           transliteration: item.transliteration,
           meaning: item.purport || '',
-          explanation: item.explanation || '',
-        })),
+          explanation: item.explanation || ''})),
       providesTags: (_result, _error, chapterId) => [
         {type: Tags.Chapters, id: chapterId.toString()},
-      ],
-    }),
-  }),
-});
+      ]})})});
 
 export const {useListVersesByChapterQuery} = versesApi;
-export default versesApi;
