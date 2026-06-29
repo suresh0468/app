@@ -21,6 +21,7 @@ import { TtsStatus, TtsEngineState } from '../../model/useTts';
 import { BodyText, LabelText } from '@src/shared/ui/typography';
 import { useTheme } from '@src/shared/lib/theme';
 import { AppTheme } from '@src/shared/ui/theme';
+import LinearGradient from 'react-native-linear-gradient';
 // ── Types ──
 interface BottomControlBarProps {
   status: TtsStatus;
@@ -160,8 +161,14 @@ const BottomControlBar = ({
           ]}
           activeOpacity={isInitializing ? 1 : 0.7}
         >
+          <LinearGradient
+            colors={[theme.colors.secondary, theme.colors.primary]}
+            style={[StyleSheet.absoluteFill, { borderRadius: moderateScale(28) }]}
+            start={{ x: 0, y: 0 }}
+            end={{ x: 1, y: 1 }}
+          />
           {isInitializing ? (
-            <ActivityIndicator size="small" color={theme.colors.onSurface} />
+            <ActivityIndicator size="small" color={theme.colors.onPrimary} />
           ) : isPlaying ? (
             // ⏸ Pause icon
             <View style={styles.pauseIconContainer}>
@@ -187,7 +194,7 @@ const getStyles = (theme: AppTheme) =>
     container: {
       backgroundColor: theme.colors.surface,
       borderTopWidth: StyleSheet.hairlineWidth,
-      borderTopColor: theme.colors.outline,
+      borderTopColor: theme.colors.surface,
     },
     progressBarContainer: {
       height: verticalScale(20),
@@ -199,7 +206,7 @@ const getStyles = (theme: AppTheme) =>
     progressBarTrack: {
       height: verticalScale(3),
       width: '100%',
-      backgroundColor: theme.colors.surfaceContainer.medium,
+      backgroundColor: theme.colors.secondary + '40',
     },
     progressBarFill: {
       height: '100%',
@@ -234,10 +241,10 @@ const getStyles = (theme: AppTheme) =>
       width: moderateScale(56),
       height: moderateScale(56),
       borderRadius: moderateScale(28),
-      backgroundColor: theme.colors.secondary,
+      backgroundColor: theme.colors.primary,
       justifyContent: 'center',
       alignItems: 'center',
-      shadowColor: theme.colors.secondary,
+      shadowColor: theme.colors.primary,
       shadowOffset: { width: 0, height: 0 },
       shadowOpacity: 0.3,
       shadowRadius: 10,
@@ -255,7 +262,7 @@ const getStyles = (theme: AppTheme) =>
       borderRightWidth: 0,
       borderBottomWidth: moderateScale(10),
       borderTopWidth: moderateScale(10),
-      borderLeftColor: theme.colors.surfaceContainer.medium,
+      borderLeftColor: theme.colors.onPrimary,
       borderRightColor: 'transparent',
       borderBottomColor: 'transparent',
       borderTopColor: 'transparent',
@@ -270,7 +277,7 @@ const getStyles = (theme: AppTheme) =>
     pauseBar: {
       width: moderateScale(5),
       height: '100%',
-      backgroundColor: theme.colors.surfaceContainer.medium,
+      backgroundColor: theme.colors.onPrimary,
       borderRadius: 1.5,
     },
     speedButton: {
@@ -282,7 +289,7 @@ const getStyles = (theme: AppTheme) =>
     speedText: {
       fontSize: moderateScale(15),
       fontWeight: '700',
-      color: theme.colors.secondary,
+      color: theme.colors.primary,
     },
     speedLabel: {
       fontSize: moderateScale(10),

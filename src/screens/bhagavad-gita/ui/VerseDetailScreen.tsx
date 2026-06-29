@@ -1,9 +1,5 @@
 import React, { useState, useCallback } from 'react';
-import { View, StyleSheet } from 'react-native';
-import Animated, {
-  FadeInDown,
-  LinearTransition,
-} from 'react-native-reanimated';
+import { View, StyleSheet, Image } from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
 import { useNavigation, useRoute, RouteProp } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
@@ -26,7 +22,6 @@ import type { TabKey } from '@src/features/bhagavad-gita';
 
 import { BhagavadGitaStackParamList } from '@src/app/navigation/BhagavadGeethaStack';
 
-import { BodyText, LabelText } from '@src/shared/ui/typography';
 import { useTheme } from '@src/shared/lib/theme';
 import { AppTheme } from '@src/shared/ui/theme';
 import { StatusBarCover } from '@src/shared/ui/layout';
@@ -50,6 +45,9 @@ const getTtsConfig = (tab: TabKey, verse: Verse) => {
       return { id: 'purport', text: verse.explanation };
   }
 };
+
+const imgSource =
+  'https://wsrv.nl/?url=blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEj7WYxlv_ZlFD09jw7JS4GnRQsZjWpWlTI5T-XLT5HjVsLL_Vt1hBgwGuU5FlPVWxT8cwKt6nwckdHtIgWjRjlmLTvVur-LvhPNkd8QFXtdhT52UB2Iox4SZO6ZD1gbJewbewU6oMMSJiDkKuE5ho-5lKvRR_T5Ufw-kCxdjyKI2iNPuo_X4lIR_ZFzIr8/s800/bhagavadgita-6.jpg';
 
 const VerseDetailScreen = () => {
   const navigation = useNavigation<NavigationProp>();
@@ -117,142 +115,68 @@ const VerseDetailScreen = () => {
     : Math.min((highlightRange.end / activeTextLength) * 100, 100);
 
   return (
-    <>
-      <StatusBarCover style={styles.statusBar} />
-
-      <View style={styles.container}>
-        {/* Deep base background */}
-        <View style={styles.baseBackground} />
-        {/* Divine Ambient Glow */}
-        <LinearGradient
-          colors={[theme.colors.primary, theme.colors.surface]}
-          start={{ x: 0.5, y: 0 }}
-          end={{ x: 0.5, y: 0.8 }}
-          style={styles.ambientGlow}
+    <View style={styles.container}>
+      <View style={styles.imageWrapper}>
+        <Image
+          source={{
+            uri: imgSource,
+          }}
+          style={styles.topImage}
         />
-        {/* ── Header ── */}
+        <LinearGradient
+          colors={['transparent', theme.colors.surface]}
+          style={styles.gradient}
+          locations={[0.2, 1]}
+        />
+      </View>
+
+      <View style={styles.headerContainer}>
+        <StatusBarCover style={styles.statusBar} />
         <Header
           chapterNumber={verse.chapterNumber}
           onBack={() => navigation.goBack()}
         />
+      </View>
 
-        {/* ── Content ── */}
-        <Animated.ScrollView
-          style={styles.contentContainer}
-          contentContainerStyle={styles.scrollContent}
-          showsVerticalScrollIndicator={false}
-        >
-          {/* ── Sloka (always visible at top) ── */}
-          <Animated.View
-            layout={LinearTransition.springify()}
-            style={styles.slokaCard}
-          >
-            <View style={styles.slokaBaseBackground} />
-            <LinearGradient
-              colors={[theme.colors.primary, 'transparent']}
-              start={{ x: 0, y: 0 }}
-              end={{ x: 1, y: 1 }}
-              style={styles.slokaAmbientGlow}
+      <View style={styles.contentContainer}>
+        {activeTab === 'sloka' && (
+          <View style={styles.tabContent}>
+            <HighlightedText
+              id="verse"
+              text={verse.text}
+              currentId={currentId}
+              highlightRange={highlightRange}
+              style={styles.slokaText}
             />
-            <LabelText
-              size="md"
-              colorVariant="secondary"
-              style={styles.slokaLabel}
-            >
-              SLOKA
-            </LabelText>
-            {activeTab === 'sloka' ? (
-              <HighlightedText
-                id="verse"
-                text={verse.text}
-                currentId={currentId}
-                highlightRange={highlightRange}
-                style={styles.slokaText}
-              />
-            ) : (
-              <BodyText
-                size="md"
-                colorVariant="onSurface"
-                style={styles.slokaText}
-              >
-                {verse.text}
-              </BodyText>
-            )}
-          </Animated.View>
+          </View>
+        )}
 
-          {/* ── Tab-specific content ── */}
-          {activeTab === 'sloka' && !!verse.transliteration && (
-            <Animated.View
-              entering={FadeInDown.duration(400).springify().delay(50)}
-              layout={LinearTransition.springify()}
-              style={styles.transliterationCard}
-            >
-              <LabelText
-                size="md"
-                colorVariant="secondary"
-                style={styles.sectionLabel}
-              >
-                TRANSLITERATION
-              </LabelText>
-              <BodyText
-                size="md"
-                colorVariant="onSurface"
-                style={styles.transliterationText}
-              >
-                {verse.transliteration}
-              </BodyText>
-            </Animated.View>
-          )}
+        {activeTab === 'meaning' && (
+          <View style={styles.tabContent}>
+            <TeleprompterView
+              text={verse.meaning}
+              currentId={currentId}
+              activeId="meaning"
+              highlightRange={highlightRange}
+            />
+          </View>
+        )}
 
-          {activeTab === 'meaning' && (
-            <Animated.View
-              entering={FadeInDown.duration(400).springify().delay(50)}
-              layout={LinearTransition.springify()}
-              style={styles.teleprompterCard}
-            >
-              <LabelText
-                size="md"
-                colorVariant="secondary"
-                style={styles.sectionLabel}
-              >
-                MEANING
-              </LabelText>
-              <TeleprompterView
-                text={verse.meaning}
-                currentId={currentId}
-                activeId="meaning"
-                highlightRange={highlightRange}
-              />
-            </Animated.View>
-          )}
+        {activeTab === 'purport' && (
+          <View style={styles.tabContent}>
+            <TeleprompterView
+              text={verse.explanation}
+              currentId={currentId}
+              activeId="purport"
+              highlightRange={highlightRange}
+            />
+          </View>
+        )}
+      </View>
 
-          {activeTab === 'purport' && (
-            <Animated.View
-              entering={FadeInDown.duration(400).springify().delay(50)}
-              layout={LinearTransition.springify()}
-              style={styles.teleprompterCard}
-            >
-              <LabelText
-                size="md"
-                colorVariant="secondary"
-                style={styles.sectionLabel}
-              >
-                IN-DEPTH MEANING
-              </LabelText>
-              <TeleprompterView
-                text={verse.explanation}
-                currentId={currentId}
-                activeId="purport"
-                highlightRange={highlightRange}
-              />
-            </Animated.View>
-          )}
-        </Animated.ScrollView>
-
-        {/* ── Tab Selector ── */}
+      <View style={styles.bottomSection}>
         <TabSelector activeTab={activeTab} onTabChange={handleTabChange} />
 
-        {/* ── Bottom Controls ── */}
         <BottomControlBar
           status={status}
           engineState={engineState}
@@ -264,18 +188,17 @@ const VerseDetailScreen = () => {
           onSeek={percent => seekTo(percent, getActiveText())}
           onSpeedPress={() => setSpeedModalVisible(true)}
         />
-
-        {/* ── Speed Modal ── */}
-        <SpeedControlModal
-          visible={speedModalVisible}
-          rate={rate}
-          onClose={() => setSpeedModalVisible(false)}
-          onSetRate={setRate}
-          onIncrement={incrementRate}
-          onDecrement={decrementRate}
-        />
       </View>
-    </>
+
+      <SpeedControlModal
+        visible={speedModalVisible}
+        rate={rate}
+        onClose={() => setSpeedModalVisible(false)}
+        onSetRate={setRate}
+        onIncrement={incrementRate}
+        onDecrement={decrementRate}
+      />
+    </View>
   );
 };
 
@@ -285,126 +208,58 @@ const getStyles = (theme: AppTheme) =>
     container: {
       flex: 1,
       backgroundColor: theme.colors.surface,
-      gap: verticalScale(10),
+    },
+    imageWrapper: {
+      height: '45%',
+    },
+    topImage: {
+      flex: 1,
+      width: '100%',
+      resizeMode: 'cover',
+    },
+    gradient: {
+      position: 'absolute',
+      bottom: 0,
+      left: 0,
+      right: 0,
+      height: verticalScale(200),
+    },
+    headerContainer: {
+      position: 'absolute',
+      top: 0,
+      left: 0,
+      right: 0,
+      zIndex: 10,
     },
     statusBar: {
-      backgroundColor: theme.colors.surface,
+      backgroundColor: 'transparent',
     },
     contentContainer: {
       flex: 1,
+      paddingHorizontal: scale(20),
+      marginBottom: verticalScale(20),
     },
-    scrollContent: {
+    tabContent: {
       flex: 1,
-      paddingHorizontal: scale(20),
+      justifyContent: 'center',
+      alignItems: 'center',
     },
-    baseBackground: {
-      ...StyleSheet.absoluteFill,
-      backgroundColor: theme.colors.surface,
+    bottomSection: {
+      gap: verticalScale(5),
     },
-    ambientGlow: {
-      ...StyleSheet.absoluteFill,
-      opacity: 0.12,
-    },
-    slokaBaseBackground: {
-      ...StyleSheet.absoluteFill,
-      backgroundColor: theme.colors.surfaceContainer.highest,
-    },
-    slokaAmbientGlow: {
-      ...StyleSheet.absoluteFill,
-      opacity: 0.08,
-    },
-
-    // ── Sloka card (always visible) ──
-    slokaCard: {
-      backgroundColor: theme.colors.surfaceContainer.highest,
-      borderRadius: moderateScale(24),
-      marginBottom: verticalScale(16),
-      borderWidth: 1,
-      borderColor: theme.colors.outline,
-      borderTopWidth: 1.5,
-      borderTopColor: 'rgba(255, 255, 255, 0.12)',
-      shadowColor: '#000',
-      shadowOffset: { width: 0, height: 10 },
-      shadowOpacity: 0.3,
-      shadowRadius: 15,
-      elevation: 8,
-      overflow: 'hidden',
-      paddingVertical: verticalScale(24),
-      paddingHorizontal: scale(20),
-    },
-    slokaLabel: {
-      fontSize: moderateScale(11),
-      fontWeight: '800',
-      color: theme.colors.primary,
-      textAlign: 'center',
-      letterSpacing: 2.5,
-      marginBottom: verticalScale(16),
-      textShadowColor: 'rgba(255, 165, 0, 0.3)',
-      textShadowOffset: { width: 0, height: 2 },
-      textShadowRadius: 4,
-    },
-    slokaText: {
-      fontSize: moderateScale(20),
-      fontWeight: 'bold',
-      color: theme.colors.onSurface,
-      textAlign: 'center',
-      lineHeight: moderateScale(30),
-    },
-
-    // ── Transliteration card (sloka tab only) ──
-    transliterationCard: {
-      backgroundColor: theme.colors.surfaceContainer.medium,
-      borderRadius: moderateScale(20),
-      marginBottom: verticalScale(16),
-      borderWidth: 1,
-      borderColor: theme.colors.outline,
-      borderTopWidth: 1.5,
-      borderTopColor: 'rgba(255, 255, 255, 0.08)',
-      shadowColor: '#000',
-      shadowOffset: { width: 0, height: 6 },
-      shadowOpacity: 0.2,
-      shadowRadius: 10,
-      elevation: 4,
-      paddingVertical: verticalScale(20),
-      paddingHorizontal: scale(20),
-    },
-    transliterationText: {
-      fontSize: moderateScale(15),
-      color: theme.colors.onSurfaceVariant,
-      textAlign: 'center',
-      lineHeight: verticalScale(26),
-    },
-
-    // ── Section label ──
     sectionLabel: {
       fontSize: moderateScale(11),
       fontWeight: '800',
-      color: theme.colors.primary,
       textAlign: 'center',
       letterSpacing: 2.5,
-      marginBottom: verticalScale(8),
-      textShadowColor: 'rgba(255, 165, 0, 0.2)',
-      textShadowOffset: { width: 0, height: 1 },
-      textShadowRadius: 3,
+      marginBottom: verticalScale(32),
     },
-
-    // ── Teleprompter card (meaning/purport tabs) ──
-    teleprompterCard: {
-      backgroundColor: theme.colors.surfaceContainer.medium,
-      borderRadius: moderateScale(20),
-      marginBottom: verticalScale(16),
-      borderWidth: 1,
-      borderColor: theme.colors.outline,
-      borderTopWidth: 1.5,
-      borderTopColor: 'rgba(255, 255, 255, 0.08)',
-      shadowColor: '#000',
-      shadowOffset: { width: 0, height: 6 },
-      shadowOpacity: 0.2,
-      shadowRadius: 10,
-      elevation: 4,
-      paddingTop: verticalScale(20),
-      overflow: 'hidden',
-      flex: 1,
+    slokaText: {
+      fontSize: moderateScale(22),
+      fontWeight: 'bold',
+      color: theme.colors.onSurface,
+      textAlign: 'center',
+      lineHeight: moderateScale(34),
     },
   });
 

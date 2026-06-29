@@ -68,10 +68,10 @@ const HighlightedText = ({
 // ── Styles ──
 const styles = StyleSheet.create({
   highlight: {
-    backgroundColor: '#FFE082', // warm amber highlight
-    color: '#3A2A00', // dark brown text for contrast on amber
+    backgroundColor: theme.colors.primary,
+    color: theme.colors.onPrimary,
     borderWidth: 1,
-    borderColor: theme.colors.onSurface,
+    borderColor: theme.colors.primary,
   },
   unread: {
     color: theme.colors.onSurface + '4D',

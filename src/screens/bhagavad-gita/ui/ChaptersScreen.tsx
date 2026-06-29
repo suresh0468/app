@@ -106,15 +106,15 @@ const getStyles = (theme: AppTheme) =>
       alignItems: 'center',
     },
     statusBar: {
-      backgroundColor: theme.colors.surfaceContainer.medium, // Soft Beige
+      backgroundColor: theme.colors.surface, // Soft Beige
     },
     topBar: {
       height: verticalScale(56),
       flexDirection: 'row',
       alignItems: 'center',
-      backgroundColor: theme.colors.surfaceContainer.medium, // Soft Beige
+      backgroundColor: theme.colors.surface, // Soft Beige
       borderBottomWidth: 1,
-      borderBottomColor: theme.colors.outline, // Slate Blue
+      borderBottomColor: theme.colors.surface, // Slate Blue
       paddingHorizontal: moderateScale(16),
     },
     backButton: {

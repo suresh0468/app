@@ -102,7 +102,11 @@ const ChapterVersesScreen = () => {
           onPress={() => navigation.goBack()}
           style={styles.backButton}
         >
-          <Icon name="arrow-back" size={moderateScale(24)} color={theme.colors.onSurface} />
+          <Icon
+            name="arrow-back"
+            size={moderateScale(24)}
+            color={theme.colors.onSurface}
+          />
         </TouchableOpacity>
         <TitleText
           size="md"
@@ -133,9 +137,9 @@ const getStyles = (theme: AppTheme) =>
       height: verticalScale(56),
       flexDirection: 'row',
       alignItems: 'center',
-      backgroundColor: theme.colors.surfaceContainer.medium, // Soft Beige
+      backgroundColor: theme.colors.surface, // Soft Beige
       borderBottomWidth: 1,
-      borderBottomColor: theme.colors.outline, // Slate Blue
+      borderBottomColor: theme.colors.surface, // Slate Blue
       paddingHorizontal: scale(16),
     },
     backButton: {
@@ -164,7 +168,7 @@ const getStyles = (theme: AppTheme) =>
     },
     errorText: {
       fontSize: moderateScale(16),
-      color: 'red',
+      color: '#555555',
       marginBottom: verticalScale(8),
     },
     retryText: {

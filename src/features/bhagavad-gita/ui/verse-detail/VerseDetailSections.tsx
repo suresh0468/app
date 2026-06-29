@@ -209,9 +209,6 @@ const getStyles = (theme: AppTheme) =>
       alignItems: 'center',
       paddingHorizontal: scale(16),
       paddingVertical: verticalScale(15),
-      backgroundColor: theme.colors.surface,
-      borderBottomWidth: StyleSheet.hairlineWidth,
-      borderBottomColor: theme.colors.outline,
     },
     backButton: {
       padding: moderateScale(8),
@@ -228,7 +225,7 @@ const getStyles = (theme: AppTheme) =>
     headerTitle: {
       fontSize: moderateScale(13),
       fontWeight: '600',
-      color: theme.colors.onSurfaceVariant,
+      color: theme.colors.primary,
       letterSpacing: 1.5,
       textAlign: 'center',
     },
@@ -240,11 +237,11 @@ const getStyles = (theme: AppTheme) =>
 
     // Verse card
     verseCard: {
-      backgroundColor: theme.colors.surfaceContainer.medium,
+      backgroundColor: theme.colors.surface,
       borderRadius: moderateScale(16),
       marginBottom: verticalScale(24),
       borderWidth: 1,
-      borderColor: theme.colors.outline,
+      borderColor: theme.colors.surface,
       shadowColor: '#000',
       shadowOffset: { width: 0, height: 2 },
       shadowOpacity: 0.04,
@@ -264,11 +261,11 @@ const getStyles = (theme: AppTheme) =>
     },
     cardDivider: {
       height: 1,
-      backgroundColor: theme.colors.outline,
+      backgroundColor: theme.colors.surface,
       opacity: 0.5,
     },
     cardPlayerBar: {
-      backgroundColor: '#F5F2E9',
+      backgroundColor: '#EBEBEB',
     },
 
     // Meaning section
@@ -288,18 +285,18 @@ const getStyles = (theme: AppTheme) =>
       marginBottom: verticalScale(12),
     },
     floatingPlayerBar: {
-      backgroundColor: theme.colors.surfaceContainer.medium,
+      backgroundColor: theme.colors.surface,
       borderRadius: moderateScale(12),
       borderWidth: 1,
-      borderColor: theme.colors.outline,
+      borderColor: theme.colors.surface,
     },
 
     // Purport section
     purportSection: {
-      backgroundColor: theme.colors.surfaceContainer.medium,
+      backgroundColor: theme.colors.surface,
       borderRadius: moderateScale(16),
       borderWidth: 1,
-      borderColor: theme.colors.outline,
+      borderColor: theme.colors.surface,
       overflow: 'hidden',
     },
     purportTitle: {

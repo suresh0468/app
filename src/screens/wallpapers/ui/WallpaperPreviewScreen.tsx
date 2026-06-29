@@ -428,7 +428,7 @@ const getStyles = (theme: AppTheme) => StyleSheet.create({
     width: moderateScale(44),
     height: moderateScale(44),
     borderRadius: moderateScale(22),
-    backgroundColor: 'rgba(242, 235, 225, 0.15)',
+    backgroundColor: 'rgba(255, 255, 255, 0.15)',
     justifyContent: 'center',
     alignItems: 'center'},
   title: {
@@ -447,7 +447,7 @@ const getStyles = (theme: AppTheme) => StyleSheet.create({
     paddingVertical: moderateScale(8),
     borderRadius: moderateScale(20)},
   hintText: {
-    color: 'rgba(242, 235, 225, 0.8)',
+    color: 'rgba(255, 255, 255, 0.8)',
     fontSize: moderateScale(13),
     fontWeight: '500'},
   bottomBar: {

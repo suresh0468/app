@@ -92,24 +92,13 @@ export const theme: AppTheme = {
 		},
 	},
 	colors: {
-		primary: "#E8632C", // Primary Accent
+		primary: "#A2700E", // Primary Accent
 		onPrimary: "#FFFFFF",
-		secondary: "#D9A24B", // Secondary Accent
-		onSecondary: "#FFFFFF",
-		text: {
-			active: "#F2EBE1", // Primary Text
-		},
-		surface: "#17140F", // Background
-		onSurface: "#F2EBE1", // Primary Text
-		onSurfaceVariant: "#ADA59A", // Secondary Text
-		outline: "#34302A", // Border
-		surfaceContainer: {
-			lowest: "#17140F", // Background
-			low: "#17140F",
-			medium: "#241F19", // Card
-			high: "#241F19",
-			highest: "#34302A", // Border mapped as highest surface container
-		},
+		secondary: "#C99A3C", // Secondary Accent
+		onSecondary: "#FFF9EE",
+		surface: "#FFF9EE", // Background completely white
+		onSurface: "#3A2807", // Primary Text
+		onSurfaceVariant: "#86652D", // Secondary Text
 	},
 	elevation: {
 		level1: 1,

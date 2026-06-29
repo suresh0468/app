@@ -42,7 +42,7 @@ const VerseCard: React.FC<VerseCardProps> = ({ verse, onPress }) => {
 const getStyles = (theme: AppTheme) =>
   StyleSheet.create({
     card: {
-      backgroundColor: theme.colors.surfaceContainer.medium, // Soft Beige
+      backgroundColor: theme.colors.surface, // Soft Beige
       borderRadius: moderateScale(8),
       padding: moderateScale(16),
       marginHorizontal: scale(16),
@@ -53,7 +53,7 @@ const getStyles = (theme: AppTheme) =>
       shadowRadius: moderateScale(2),
       elevation: 2,
       borderWidth: 1,
-      borderColor: theme.colors.outline, // Slate Blue
+      borderColor: theme.colors.surface, // Slate Blue
     },
     header: {
       marginBottom: verticalScale(12),

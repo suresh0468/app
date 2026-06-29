@@ -1,5 +1,5 @@
 import React, { useMemo } from 'react';
-import { View, StyleSheet } from 'react-native';
+import { View, StyleSheet, TextStyle, StyleProp } from 'react-native';
 import {
   verticalScale,
   moderateScale,
@@ -10,13 +10,6 @@ import { HighlightRange } from '../../model/useTts';
 import { BodyText } from '@src/shared/ui/typography';
 import { useTheme } from '@src/shared/lib/theme';
 import { AppTheme } from '@src/shared/ui/theme';
-// ── Types ──
-interface TeleprompterViewProps {
-  text: string;
-  currentId: string | null;
-  activeId: string; // The id this teleprompter is responsible for (e.g. 'meaning', 'purport')
-  highlightRange: HighlightRange | null;
-}
 
 import {
   Sentence,
@@ -24,59 +17,83 @@ import {
   getActiveSentenceIndex,
 } from '../../lib';
 
+// ── Types ──
+interface TeleprompterViewProps {
+  /** The full text block to be displayed and spoken */
+  text: string;
+  /** The currently playing TTS item ID */
+  currentId: string | null;
+  /** The ID that this specific teleprompter view corresponds to (e.g., 'meaning' or 'purport') */
+  activeId: string;
+  /** The absolute character range currently being spoken by the TTS engine */
+  highlightRange: HighlightRange | null;
+}
+
+interface HighlightedSentenceProps {
+  sentence: Sentence;
+  highlightRange: HighlightRange | null;
+  isActiveSentence: boolean;
+  baseTextStyle: StyleProp<TextStyle>;
+}
+
 /**
- * Renders a single sentence with optional word-by-word TTS highlight.
+ * Renders a single sentence and handles word-by-word highlighting during playback.
+ * It splits the sentence into three parts: already read text, currently spoken word (highlighted), and unread text.
  */
 const HighlightedSentence = ({
   sentence,
   highlightRange,
-  isActive,
-  textStyle,
-}: {
-  sentence: Sentence;
-  highlightRange: HighlightRange | null;
-  isActive: boolean;
-  textStyle: any;
-}) => {
+  isActiveSentence,
+  baseTextStyle,
+}: HighlightedSentenceProps) => {
   const { theme } = useTheme();
   const styles = getStyles(theme);
-  // If this sentence is not the active one or no highlight, render plain.
-  if (!isActive || !highlightRange) {
+
+  // If this sentence is not currently being spoken, just render it as plain text.
+  if (!isActiveSentence || !highlightRange) {
     return (
-      <BodyText size="md" colorVariant="onSurface" style={textStyle}>
+      <BodyText size="md" colorVariant="onSurface" style={baseTextStyle}>
         {sentence.text}
       </BodyText>
     );
   }
 
-  // Map absolute highlight range to local offsets within this sentence's text.
-  const localStart = Math.max(0, highlightRange.start - sentence.start);
-  const localEnd = Math.max(localStart, highlightRange.end - sentence.start);
+  // The TTS highlight range is absolute (relative to the entire text block).
+  // We need to convert it to local indices relative to this specific sentence string.
+  const localHighlightStart = Math.max(
+    0,
+    highlightRange.start - sentence.start,
+  );
+  const localHighlightEnd = Math.max(
+    localHighlightStart,
+    highlightRange.end - sentence.start,
+  );
 
-  // Clamp to sentence bounds.
-  const clampedStart = Math.min(localStart, sentence.text.length);
-  const clampedEnd = Math.min(localEnd, sentence.text.length);
+  // Clamp the local indices so they don't exceed the bounds of this sentence.
+  const clampedStart = Math.min(localHighlightStart, sentence.text.length);
+  const clampedEnd = Math.min(localHighlightEnd, sentence.text.length);
 
-  const before = sentence.text.substring(0, clampedStart);
-  const word = sentence.text.substring(clampedStart, clampedEnd);
-  const after = sentence.text.substring(clampedEnd);
+  // Split the sentence into three segments based on the current word highlight.
+  const textAlreadyRead = sentence.text.substring(0, clampedStart);
+  const currentlySpokenWord = sentence.text.substring(clampedStart, clampedEnd);
+  const unreadText = sentence.text.substring(clampedEnd);
 
   return (
-    <BodyText size="md" colorVariant="onSurface" style={textStyle}>
-      {before}
+    <BodyText size="md" colorVariant="onSurface" style={baseTextStyle}>
+      {textAlreadyRead}
       <BodyText
         size="md"
         colorVariant="onSurface"
-        style={[textStyle, styles.highlightWord]}
+        style={[baseTextStyle, styles.activeWordHighlight]}
       >
-        {word}
+        {currentlySpokenWord}
       </BodyText>
       <BodyText
         size="md"
         colorVariant="onSurface"
-        style={[textStyle, styles.unreadText]}
+        style={[baseTextStyle, styles.dimmedUnreadText]}
       >
-        {after}
+        {unreadText}
       </BodyText>
     </BodyText>
   );
@@ -85,13 +102,12 @@ const HighlightedSentence = ({
 /**
  * TeleprompterView
  *
- * Shows text in a karaoke/teleprompter style:
- *  - Previous sentence (faded, smaller)
- *  - Current sentence (prominent, highlighted word-by-word)
- *  - Next sentence (faded, smaller)
+ * Displays a block of text in a "karaoke" style format:
+ * - Shows the previously spoken sentence (faded and smaller)
+ * - Shows the currently spoken sentence (prominent and large, with word highlighting)
+ * - Shows the upcoming sentence (faded and smaller)
  *
- * Automatically determines which sentence is "current" based on
- * the TTS highlight range position.
+ * As the TTS engine reads the text, it automatically scrolls/updates the sentences.
  */
 const TeleprompterView = ({
   text,
@@ -101,72 +117,71 @@ const TeleprompterView = ({
 }: TeleprompterViewProps) => {
   const { theme } = useTheme();
   const styles = getStyles(theme);
-  const sentences = useMemo(() => splitIntoSentences(text), [text]);
 
-  const isActive = currentId === activeId;
-  const activeIndex = isActive
-    ? getActiveSentenceIndex(sentences, highlightRange)
+  // Memoize the parsed sentences so we don't recalculate on every React render.
+  const parsedSentences = useMemo(() => splitIntoSentences(text), [text]);
+
+  const isThisTabCurrentlyPlaying = currentId === activeId;
+
+  // Determine which sentence index is currently being spoken based on the TTS highlight range.
+  const activeSentenceIndex = isThisTabCurrentlyPlaying
+    ? getActiveSentenceIndex(parsedSentences, highlightRange)
     : -1;
 
-  // When not reading yet, show the first sentence as current.
-  const displayIndex = activeIndex >= 0 ? activeIndex : 0;
+  // If playback hasn't started or is stopped, default to showing the very first sentence as the "current" one.
+  const displayIndex = activeSentenceIndex >= 0 ? activeSentenceIndex : 0;
 
-  const prevSentence = displayIndex > 0 ? sentences[displayIndex - 1] : null;
-  const currentSentence = sentences[displayIndex] ?? null;
-  const nextSentence =
-    displayIndex < sentences.length - 1 ? sentences[displayIndex + 1] : null;
+  const previousSentence =
+    displayIndex > 0 ? parsedSentences[displayIndex - 1] : null;
+  const currentSentence = parsedSentences[displayIndex] ?? null;
+  const upcomingSentence =
+    displayIndex < parsedSentences.length - 1
+      ? parsedSentences[displayIndex + 1]
+      : null;
 
   return (
-    <View style={styles.container}>
-      {/* Previous sentence */}
-      <View style={styles.sentenceRow}>
+    <View style={styles.teleprompterContainer}>
+      {/* ── 1. Previously Spoken Sentence ── */}
+      <View style={styles.inactiveSentenceWrapper}>
         <BodyText
           size="md"
           colorVariant="onSurface"
-          style={
-            prevSentence ? styles.prevSentenceText : styles.placeholderText
-          }
+          style={styles.pastSentenceTypography}
         >
-          {prevSentence?.text || ' '}
+          {previousSentence?.text || ' '}
         </BodyText>
       </View>
 
-      {/* Divider */}
-      <View style={styles.divider} />
-
-      {/* Current sentence */}
-      <View style={styles.currentSentenceRow}>
+      {/* ── 2. Currently Spoken Sentence (Active) ── */}
+      <View style={styles.activeSentenceWrapper}>
         {currentSentence ? (
           <HighlightedSentence
             sentence={currentSentence}
-            highlightRange={isActive ? highlightRange : null}
-            isActive={isActive && activeIndex >= 0}
-            textStyle={styles.currentSentenceText}
+            highlightRange={isThisTabCurrentlyPlaying ? highlightRange : null}
+            isActiveSentence={
+              isThisTabCurrentlyPlaying && activeSentenceIndex >= 0
+            }
+            baseTextStyle={styles.activeSentenceTypography}
           />
         ) : (
           <BodyText
             size="md"
             colorVariant="onSurface"
-            style={styles.currentSentenceText}
+            style={styles.activeSentenceTypography}
           >
             {' '}
           </BodyText>
         )}
       </View>
 
-      {/* Divider */}
-      <View style={styles.divider} />
-
-      {/* Next sentence */}
-      <View style={styles.sentenceRow}>
+      {/* ── 3. Upcoming Sentence ── */}
+      <View style={styles.inactiveSentenceWrapper}>
         <BodyText
           size="md"
           colorVariant="onSurface"
-          style={
-            nextSentence ? styles.nextSentenceText : styles.placeholderText
-          }
+          style={styles.futureSentenceTypography}
         >
-          {nextSentence?.text || ' '}
+          {upcomingSentence?.text || ' '}
         </BodyText>
       </View>
     </View>
@@ -176,64 +191,55 @@ const TeleprompterView = ({
 // ── Styles ──
 const getStyles = (theme: AppTheme) =>
   StyleSheet.create({
-    container: {
+    teleprompterContainer: {
       paddingHorizontal: scale(16),
-      paddingVertical: verticalScale(16),
+      gap: verticalScale(15), // <--- Increases space between the 3 rows
+      justifyContent: 'space-evenly',
+      flex: 1,
     },
-    progressText: {
-      fontSize: moderateScale(11),
-      color: theme.colors.onSurfaceVariant,
-      textAlign: 'center',
-      marginBottom: verticalScale(12),
-      letterSpacing: 1,
-    },
-    sentenceRow: {
-      minHeight: verticalScale(48),
+
+    // Layout wrappers for the rows
+    inactiveSentenceWrapper: {
       justifyContent: 'center',
-      paddingVertical: verticalScale(8),
     },
-    currentSentenceRow: {
-      minHeight: verticalScale(72),
+    activeSentenceWrapper: {
       justifyContent: 'center',
-      paddingVertical: verticalScale(12),
     },
-    divider: {
-      height: StyleSheet.hairlineWidth,
-      backgroundColor: theme.colors.outline,
-      opacity: 0.4,
-      marginHorizontal: scale(20),
-    },
-    prevSentenceText: {
-      fontSize: moderateScale(14),
+
+    // Typography for the three states of sentences
+    pastSentenceTypography: {
+      fontSize: moderateScale(12), // ~60% of the active sentence size
       color: theme.colors.onSurface,
       textAlign: 'center',
-      lineHeight: verticalScale(22),
+      lineHeight: verticalScale(18),
+      opacity: 0.7, // Moderate fade for the past sentence
     },
-    currentSentenceText: {
-      fontSize: moderateScale(18),
+    activeSentenceTypography: {
+      fontSize: moderateScale(24),
       fontWeight: '600',
       color: theme.colors.onSurface,
       textAlign: 'center',
-      lineHeight: verticalScale(30),
+      lineHeight: verticalScale(34),
     },
-    nextSentenceText: {
-      fontSize: moderateScale(14),
-      color: theme.colors.onSurfaceVariant,
+    futureSentenceTypography: {
+      fontSize: moderateScale(15.4),
       textAlign: 'center',
-      lineHeight: verticalScale(22),
+      lineHeight: verticalScale(24.2),
       opacity: 0.5,
+      color: '#fff0',
+      textShadowColor: theme.colors.onSurfaceVariant,
+      textShadowOffset: { width: 4, height: 0 },
+      textShadowRadius: 14,
     },
-    placeholderText: {
-      fontSize: moderateScale(14),
-      color: 'transparent',
-    },
-    highlightWord: {
-      backgroundColor: '#FFE082',
-      color: '#3A2A00',
+
+    // Word-by-word highlight styles inside the active sentence
+    activeWordHighlight: {
+      backgroundColor: theme.colors.primary,
+      color: theme.colors.onPrimary,
       borderRadius: 3,
     },
-    unreadText: {
-      color: theme.colors.onSurface + '4D',
+    dimmedUnreadText: {
+      color: theme.colors.onSurface + '4D', // Adds hex transparency (~30% opacity) to the base text color
     },
   });
 

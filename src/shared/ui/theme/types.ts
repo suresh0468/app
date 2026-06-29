@@ -61,20 +61,9 @@ export interface AppTheme {
 		onPrimary: string;
 		secondary: string;
 		onSecondary: string;
-		text: {
-			active: string;
-		};
 		surface: string;
 		onSurface: string;
 		onSurfaceVariant: string;
-		surfaceContainer: {
-			lowest: string;
-			low: string;
-			medium: string;
-			high: string;
-			highest: string;
-		};
-		outline: string;
 	};
 	elevation: {
 		level1: number;

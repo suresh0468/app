@@ -77,7 +77,7 @@ const ChapterCard: React.FC<ChapterCardProps> = ({ chapter, onPress }) => {
 const getStyles = (theme: AppTheme) =>
   StyleSheet.create({
     card: {
-      backgroundColor: theme.colors.surfaceContainer.medium, // Soft Beige
+      backgroundColor: theme.colors.surface, // Soft Beige
       borderRadius: moderateScale(12),
       padding: moderateScale(16),
       marginHorizontal: scale(16),
@@ -99,7 +99,7 @@ const getStyles = (theme: AppTheme) =>
       width: scale(48),
       height: scale(48),
       borderRadius: scale(24),
-      backgroundColor: '#E0AC9D', // Dusty Rose
+      backgroundColor: '#BDBDBD', // Dusty Rose
       justifyContent: 'center',
       alignItems: 'center',
       marginRight: scale(16),

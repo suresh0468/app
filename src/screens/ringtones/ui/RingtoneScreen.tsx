@@ -14,43 +14,50 @@ const RingtoneScreen = () => {
     <View style={styles.container}>
       <StatusBarCover style={styles.statusBar} />
       <View style={styles.topBar}>
-        <TitleText size="lg" colorVariant="primary" style={styles.topBarTitle}>Ringtones</TitleText>
+        <TitleText size="lg" colorVariant="primary" style={styles.topBarTitle}>
+          Ringtones
+        </TitleText>
       </View>
       <View style={styles.content}>
-        <BodyText size="md" colorVariant="onSurface" style={styles.text}>Ringtones coming soon...</BodyText>
+        <BodyText size="md" colorVariant="onSurface" style={styles.text}>
+          Ringtones coming soon...
+        </BodyText>
       </View>
     </View>
   );
 };
 
-const getStyles = (theme: AppTheme) => StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: theme.colors.surface, // Soft Greige
-  },
-  statusBar: {
-    backgroundColor: theme.colors.surfaceContainer.medium, // Soft Beige
-  },
-  topBar: {
-    height: verticalScale(56),
-    justifyContent: 'center',
-    alignItems: 'center',
-    backgroundColor: theme.colors.surfaceContainer.medium, // Soft Beige
-    borderBottomWidth: 1,
-    borderBottomColor: theme.colors.outline, // Slate Blue
-  },
-  topBarTitle: {
-    fontSize: moderateScale(20),
-    fontWeight: 'bold',
-    color: theme.colors.primary, // Warm Ochre
-  },
-  content: {
-    flex: 1,
-    justifyContent: 'center',
-    alignItems: 'center'},
-  text: {
-    fontSize: moderateScale(18),
-    color: theme.colors.onSurface, // Charcoal
-  }});
+const getStyles = (theme: AppTheme) =>
+  StyleSheet.create({
+    container: {
+      flex: 1,
+      backgroundColor: theme.colors.surface, // Soft Greige
+    },
+    statusBar: {
+      backgroundColor: theme.colors.onSecondary, // Soft Beige
+    },
+    topBar: {
+      height: verticalScale(56),
+      justifyContent: 'center',
+      alignItems: 'center',
+      backgroundColor: theme.colors.onSecondary, // Soft Beige
+      borderBottomWidth: 1,
+      borderBottomColor: theme.colors.onSecondary, // Slate Blue
+    },
+    topBarTitle: {
+      fontSize: moderateScale(20),
+      fontWeight: 'bold',
+      color: theme.colors.primary, // Warm Ochre
+    },
+    content: {
+      flex: 1,
+      justifyContent: 'center',
+      alignItems: 'center',
+    },
+    text: {
+      fontSize: moderateScale(18),
+      color: theme.colors.onSurface, // Charcoal
+    },
+  });
 
 export default RingtoneScreen;

@@ -19,6 +19,8 @@ import {
 import { BodyText } from '@src/shared/ui/typography';
 import { useTheme } from '@src/shared/lib/theme';
 import { AppTheme } from '@src/shared/ui/theme';
+import Icon from 'react-native-vector-icons/Ionicons';
+import LinearGradient from 'react-native-linear-gradient';
 
 // ── Types ──
 export type TabKey = 'sloka' | 'meaning' | 'purport';
@@ -26,12 +28,13 @@ export type TabKey = 'sloka' | 'meaning' | 'purport';
 interface Tab {
   key: TabKey;
   label: string;
+  icon: string;
 }
 
 const TABS: Tab[] = [
-  { key: 'sloka', label: 'Sloka' },
-  { key: 'meaning', label: 'Meaning' },
-  { key: 'purport', label: 'In-Depth' },
+  { key: 'sloka', label: 'Sloka', icon: 'grid-outline' },
+  { key: 'meaning', label: 'Meaning', icon: 'chatbubble-ellipses-outline' },
+  { key: 'purport', label: 'In-Depth', icon: 'layers-outline' },
 ];
 
 interface TabSelectorProps {
@@ -74,7 +77,14 @@ const TabSelector = ({ activeTab, onTabChange }: TabSelectorProps) => {
 
   return (
     <View style={styles.track}>
-      <Animated.View style={[styles.activeIndicator, animatedStyle]} />
+      <Animated.View style={[styles.activeIndicator, animatedStyle]}>
+        <LinearGradient
+          colors={[theme.colors.secondary, theme.colors.primary]}
+          style={[StyleSheet.absoluteFill, { borderRadius: moderateScale(20) }]}
+          start={{ x: 0, y: 0 }}
+          end={{ x: 1, y: 0 }}
+        />
+      </Animated.View>
 
       {TABS.map((tab, index) => {
         const isActive = tab.key === activeTab;
@@ -86,13 +96,37 @@ const TabSelector = ({ activeTab, onTabChange }: TabSelectorProps) => {
             style={styles.tab}
             activeOpacity={0.7}
           >
-            <BodyText
-              size="md"
-              colorVariant={isActive ? 'primary' : 'onSurfaceVariant'}
-              style={[styles.tabText, isActive && styles.tabTextActive]}
-            >
-              {tab.label}
-            </BodyText>
+            <View style={styles.tabContentRow}>
+              <Icon
+                name={tab.icon}
+                size={moderateScale(16)}
+                color={
+                  isActive ? theme.colors.onPrimary : theme.colors.onSurface
+                }
+              />
+              <BodyText
+                colorVariant="onSurface"
+                size="md"
+                style={[
+                  styles.tabText,
+                  isActive && styles.tabTextActive,
+                  {
+                    color: isActive
+                      ? theme.colors.onPrimary
+                      : theme.colors.onSurface,
+                  },
+                ]}
+              >
+                {tab.label}
+              </BodyText>
+            </View>
+
+            {/* Divider logic: don't show after the last tab, and hide if adjacent to active tab */}
+            {index < TABS.length - 1 &&
+              !isActive &&
+              activeTab !== TABS[index + 1].key && (
+                <View style={styles.divider} />
+              )}
           </TouchableOpacity>
         );
       })}
@@ -108,43 +142,44 @@ const getStyles = (theme: AppTheme) =>
       position: 'relative',
       marginHorizontal: scale(20),
       marginVertical: verticalScale(12),
-      backgroundColor: theme.colors.surfaceContainer.medium,
-      borderRadius: moderateScale(16),
+      backgroundColor: 'transparent',
+      borderRadius: moderateScale(24),
       padding: moderateScale(4),
-      borderWidth: StyleSheet.hairlineWidth,
-      borderColor: theme.colors.outline,
+      borderWidth: 1,
+      borderColor: theme.colors.secondary + '66',
     },
     activeIndicator: {
       position: 'absolute',
       top: moderateScale(4),
       bottom: moderateScale(4),
       left: moderateScale(4),
-      backgroundColor: theme.colors.surfaceContainer.highest,
-      borderRadius: moderateScale(12),
-      borderWidth: 1,
-      borderColor: theme.colors.primary, // Orange active outline
-      shadowColor: theme.colors.primary, // Orange glow
-      shadowOffset: { width: 0, height: 0 },
-      shadowOpacity: 0.15,
-      shadowRadius: 6,
-      elevation: 4,
     },
     tab: {
       flex: 1,
-      paddingVertical: verticalScale(10),
+      paddingVertical: verticalScale(12),
       alignItems: 'center',
       justifyContent: 'center',
       zIndex: 1,
     },
+    tabContentRow: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      justifyContent: 'center',
+      gap: scale(6),
+    },
     tabText: {
       fontSize: moderateScale(13),
-      fontWeight: '600',
+      fontWeight: '500',
     },
     tabTextActive: {
-      fontWeight: 'bold',
-      textShadowColor: 'rgba(255, 165, 0, 0.3)',
-      textShadowOffset: { width: 0, height: 1 },
-      textShadowRadius: 3,
+      fontWeight: '700',
+    },
+    divider: {
+      position: 'absolute',
+      right: 0,
+      width: 1,
+      height: '40%',
+      backgroundColor: theme.colors.secondary + '66',
     },
   });
 

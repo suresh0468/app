@@ -1,0 +1,27 @@
+src/app/navigation/AppTabs.tsx:9 - AppTabsParamList (used in module)
+src/features/bhagavad-gita/index.ts:8 - TtsPlayerBar
+src/features/bhagavad-gita/index.ts:15 - VerseDetailCard
+src/features/bhagavad-gita/index.ts:16 - MeaningSection
+src/features/bhagavad-gita/index.ts:17 - TransliterationSection
+src/features/bhagavad-gita/index.ts:18 - PurportSection
+src/features/bhagavad-gita/index.ts:20 - PlayerProps
+src/shared/store/index.ts:1 - useAppDispatch
+src/shared/store/index.ts:2 - useAppSelector
+src/app/store/api/tags.ts:11 - TagType
+src/features/bhagavad-gita/api/chaptersApi.ts:36 - useGetChapterQuery
+src/features/bhagavad-gita/api/chaptersApi.ts:37 - default
+src/features/bhagavad-gita/api/slokasApi.ts:25 - useListSlokasByChapterQuery
+src/features/bhagavad-gita/api/slokasApi.ts:25 - useGetSlokaQuery
+src/features/bhagavad-gita/api/slokasApi.ts:26 - default
+src/features/bhagavad-gita/api/versesApi.ts:24 - default
+src/shared/lib/native/index.ts:3 - CropRect
+src/shared/ui/theme/index.ts:4 - FontWeight
+src/shared/ui/theme/index.ts:5 - TypographyStyle
+src/shared/ui/typography/index.ts:3 - Text
+src/shared/ui/typography/index.ts:5 - BodyTextSize
+src/shared/ui/typography/index.ts:6 - LabelTextSize
+src/shared/ui/typography/index.ts:7 - TextProps
+src/shared/ui/typography/index.ts:8 - TitleTextSize
+src/features/bhagavad-gita/ui/verse-detail/BottomControlBar.tsx:19 - BottomControlBarProps (used in module)
+src/shared/ui/theme/fonts/android.ts:7 - noto (used in module)
+src/shared/ui/theme/fonts/ios.ts:7 - noto (used in module)

@@ -7,7 +7,7 @@ import {Tags} from './tags';
  * All feature-specific endpoints should be injected using `apiSlice.injectEndpoints()`.
  */
 
-const API_BASE_URL = 'https://maieutic-unopressible-merrie.ngrok-free.dev'
+const API_BASE_URL = 'https://2520-2401-4900-cbf0-3545-724a-f76e-29d-31e5.ngrok-free.app'
 export const apiSlice = createApi({
   reducerPath: 'api',
   baseQuery: fetchBaseQuery({
